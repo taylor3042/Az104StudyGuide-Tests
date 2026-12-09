@@ -391,6 +391,16 @@ function viewOutline(){
 }
 
 // ---------- PRACTICE: setup ----------
+// Verified course test IDs; local companion items use independently authored scenarios.
+const COURSE_TESTS = [
+  {quiz:"6611849", topics:"Blob access conditions and registry roles", extra:["i45","s01","c34","s38","i14","c05","s18"]},
+  {quiz:"6611853", topics:"Azure Files, resource locks and alert actions", extra:["s30","m07","i28","s60","m22","i53","m21"]},
+  {quiz:"6625373", topics:"Peering, effective access and deployment slots", extra:["n17","n06","c48","n34","c40","n08","s26"]},
+  {quiz:"6628409", topics:"Templates, health probes and monitoring", extra:["c03","k16","n39","n42","m09","c09","n36"]},
+  {quiz:"6631859", topics:"Flow logs, encryption scopes and VM insights", extra:["m13","m41","s50","s18","m38","m30","m23"]},
+  {quiz:"6659019", topics:"Blob lifecycle, replication and web app networking", extra:["s28","s48","c51","s33","s23","c85","s17"]}
+];
+function courseUrl(index){ return "https://www.udemy.com/course/microsoft-azure-administrator-az-104-practice-tests-latest/learn/quiz/" + COURSE_TESTS[index].quiz + "#overview"; }
 function viewPractice(){
   const weakN = weakPool().length;
   const flagN = S.data.flags.length;
@@ -406,6 +416,10 @@ function viewPractice(){
    <div class="card mode"><h3>Exhibit drill <span class="chip acc">exam-style</span></h3><p class="muted" style="margin:0">Read a resource exhibit and answer questions about it: a table of users, VNets, rules, or accounts, then Yes/No statements or a 'minimum number' question.</p><div><button class="btn" data-start="exhibit">Start</button></div></div>
    <div class="card mode"><h3>Code snippets <span class="chip acc">CLI · PS · Bicep</span></h3><p class="muted" style="margin:0">30 random command/template questions: read a snippet, fill the blank, spot the missing line.</p><div class="row"><button class="btn" data-start="code">Start</button><a class="btn ghost" href="#code">Command reference</a></div></div>
    <div class="card mode"><h3>Weak spots <span class="chip num">${weakN}</span></h3><p class="muted" style="margin:0">Questions you got wrong on your latest try, plus unseen questions from your weakest domain.</p><div><button class="btn" data-start="weak" ${weakN?"":"disabled"}>Start</button></div></div>
+   <div class="card mode"><h3>Timed practice</h3><p class="muted" style="margin:0">Review and change answers before submission. Explanations unlock at the end. The clock continues if you leave the page.</p>
+    <label>Session <select id="timedLength"><option value="10">10 questions · 18 minutes</option><option value="30">30 questions · 54 minutes</option><option value="90">90 questions · 160 minutes (course pace)</option></select></label>
+    <div><button class="btn primary" id="startTimed">Start timed practice</button></div></div>
+   <div class="card mode"><h3>Course companion</h3><label>Udemy test <select id="courseTest">${COURSE_TESTS.map((test,i)=>`<option value="${i}">Test ${i+1} · ${EXAM.practiceForms[i].length} questions · ${Math.round(EXAM.practiceForms[i].length * 160 / 90)} min · ${esc(test.topics)}</option>`).join("")}</select></label><p class="muted" style="margin:0">Each local form has its own question set. Timed exams reveal explanations after submission.</p><div class="row"><button class="btn primary" id="courseTimed">Start timed exam</button><button class="btn" id="coursePractice">Practice full test</button><button class="btn" id="startCompanion">10-question drill</button><a class="btn" id="courseLink" target="_blank" rel="noopener noreferrer" href="${courseUrl(0)}">Open Udemy test ↗</a></div></div>
    <div class="card mode"><h3>Quick 10</h3><p class="muted" style="margin:0">Ten mixed questions with instant feedback. Good for a coffee break or the exam morning.</p><div><button class="btn" data-start="quick">Start</button></div></div>
    <div class="card mode"><h3>Case studies <span class="chip num">${EXAM.cases.length}</span></h3><p class="muted" style="margin:0">Scenario tabs + 5–6 questions each, feedback at the end.</p><div class="row">${EXAM.cases.map(c=>`<button class="btn small" data-case="${c.id}">${esc(c.title)}</button>`).join("")}</div></div>
    <div class="card mode"><h3>Marked for review <span class="chip num">${flagN}</span></h3><p class="muted" style="margin:0">Questions you flagged during practice.</p><div><button class="btn" data-start="flagged" ${flagN?"":"disabled"}>Start</button></div></div>
@@ -455,6 +469,26 @@ function newSession(o){
     if (q.type==="o") s.pool[id] = shuffle(q.items.concat(q.pool||[])); });
   S.session = s; save(); go("practice"); window.scrollTo(0,0);
 }
+function startCourseForm(index, timed){
+  const questions = EXAM.practiceForms[index].map(Qget);
+  const standard = shuffle(questions.filter(q => !q.caseId && q.type !== "yn"));
+  const series = questions.filter(q => q.type === "yn");
+  const cases = questions.filter(q => q.caseId);
+  const items = [], sections = [];
+  function section(name, rows, noBack){
+    if (!rows.length) return;
+    const start = items.length;
+    items.push(...rows.map(q => q.id));
+    sections.push({name, start, end:items.length, noBack});
+  }
+  section("Standalone questions", standard, false);
+  for (const group of new Set(series.map(q => q.group))) {
+    section("Yes/No series", series.filter(q => q.group === group).sort((a,b)=>a.gi-b.gi), true);
+  }
+  section("Case study", cases, false);
+  const minutes = Math.round(items.length * 160 / 90);
+  newSession({mode:timed ? "courseTimed" : "coursePractice",title:"Local test " + (index+1) + (timed ? " · timed" : " · practice"),items,sections,instant:!timed,duration:timed ? minutes * 60000 : 0});
+}
 function startMode(mode, opt={}){
   const base = EXAM.questions.filter(q => !q.caseId && q.type!=="yn");
   if (mode==="mock"){
@@ -494,6 +528,11 @@ function startMode(mode, opt={}){
       sections:[{name:"Section 1 of 3: standalone questions", start:0, end:items.length, noBack:false},
                 {name:"Section 2 of 3: Yes/No series", start:items.length, end:items.length+series.length, noBack:true},
                 {name:`Section 3 of 3: case study (${c.title})`, start:items.length+series.length, end:all.length, noBack:false}]});
+   } else if (mode==="timed"){
+    const minutes = {10:18, 30:54, 90:160}[opt.n];
+    if (!minutes) return;
+    const items = shuffle(base).slice(0, opt.n).map(q => q.id);
+    newSession({mode, title:"Timed practice · " + items.length, items, duration:minutes * 60000});
   } else if (mode==="quick"){
     newSession({mode, title:"Quick 10", items:shuffle(base).sort((a,b) => Number(!!S.data.q[a.id])-Number(!!S.data.q[b.id])).slice(0,10).map(q=>q.id), instant:true});
   } else if (mode==="weak"){
@@ -557,7 +596,7 @@ function viewSession(){
   const r = s.answers[id];
   const checked = s.instant && s.checked[id];
   const nAns = s.items.filter(i=>answered(Qget(i), s.answers[i])).length;
-  const timer = s.duration ? `<span class="timer num" id="timer">${fmtLeft(s)}</span>` : `<span class="muted num">${nAns}/${s.items.length} answered</span>`;
+  const timer = s.duration ? `<span class="muted num">${nAns}/${s.items.length} answered</span><span class="timer num" id="timer">${fmtLeft(s)}</span>` : `<span class="muted num">${nAns}/${s.items.length} answered</span>`;
   const qNum = s.idx+1;
   const canPrev = s.idx>sec.start && !sec.noBack && !(s.instant && inSeries);
   const isLastInSec = s.idx === sec.end-1;
@@ -571,7 +610,7 @@ function viewSession(){
   const leave = s.confirmLeave ? `<div class="confirm"><span>${isLast ? "Submit the exam? You can't change answers afterwards." : "You're leaving this section. You can't return to it."}${unansweredIn(s,sec)?` ${unansweredIn(s,sec)} unanswered in this section.`:""}</span><button class="btn small primary" data-act="leave-yes">${isLast?"Submit":"Continue"}</button><button class="btn small" data-act="leave-no">Stay</button></div>` : "";
   return `
   <div class="exam-bar"><div class="row" style="gap:12px"><b>${esc(s.title)}</b><span class="muted num">Question ${qNum} of ${s.items.length}</span>${s.sections.length>1?`<span class="chip">${esc(sec.name)}</span>`:""}</div>
-   <div class="row">${timer}<button class="btn small" data-act="grid">${s.showGrid?"Hide":"Review"} list</button><button class="btn small" data-act="end">End</button></div></div>
+   <div class="row">${timer}${s.mode==="mock" ? `<a class="btn small" href="https://learn.microsoft.com/" target="_blank" rel="noopener">Microsoft Learn</a>` : ""}<button class="btn small" data-act="grid">${s.showGrid?"Hide":"Review"} list</button><button class="btn small" data-act="end">End</button></div></div>
   ${s.confirmEnd ? `<div class="confirm"><span>End now? ${s.instant?"Your answers are saved. Unanswered questions earn zero points in this attempt.":"Unanswered questions count as wrong."}</span><button class="btn small primary" data-act="end-yes">End and score</button><button class="btn small" data-act="end-no">Keep going</button></div>`:""}
   ${grid}${caseHTML}
   <div class="qcard" id="qcard">
@@ -637,7 +676,7 @@ function feedbackHTML(q, r){
 function bindSession(){
   const s = S.session;
   document.onkeydown = e => {
-    if (!S.session || S.session.done) return;
+    if (finishIfExpired() || !S.session || S.session.done) return;
     if (/input|select|textarea/i.test(e.target.tagName) && e.target.type!=="radio" && e.target.type!=="checkbox") return;
     const q = Qget(s.items[s.idx]);
     if (/^[1-9]$/.test(e.key) && (q.type==="s"||q.type==="m"||q.type==="yn") && !(s.instant && s.checked[q.id])){
@@ -695,15 +734,24 @@ function finish(){
   s.result = { pct: Math.round(p*100), score: Math.round(100*weighted/weights), byD: res.byD, got: Math.round(res.got*10)/10, total: res.total, secs: Math.round(Math.min(Date.now()-s.startTs, s.duration || Infinity)/1000) };
   S.data.attempts.push({items:s.items, answers:s.answers, marked:s.marked, result:s.result, ts:Date.now(), mode:s.mode, title:s.title, n:s.items.length, pct:s.result.pct, score:s.result.score, byD:Object.fromEntries(Object.entries(res.byD).map(([k,v])=>[k,[Math.round(v[0]*10)/10,v[1]]])), secs:s.result.secs});
   
-  save(); s.done = true; s.filter = s.instant ? "all" : "wrong"; render(); window.scrollTo(0,0);
+  s.done = true; s.filter = s.instant ? "all" : "wrong"; render(); window.scrollTo(0,0);
 }
 
 // ---------- timer ----------
 let tick = null;
+function finishIfExpired(){
+  const s = S.session;
+  if (!s || s.done || !s.duration || Date.now() < s.startTs + s.duration) return false;
+  finish();
+  return true;
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) finishIfExpired();
+});
 function fmtLeft(s){ const ms = Math.max(0, s.duration - (Date.now()-s.startTs)); const m=Math.floor(ms/60000), sec=Math.floor(ms%60000/1000); return `${m}:${String(sec).padStart(2,"0")} left`; }
 function startTimer(){ const s=S.session; if (!s || !s.duration) return;
   if (s.duration-(Date.now()-s.startTs) <= 0){ setTimeout(finish, 0); return; }
-  tick = setInterval(()=>{ const el=$("#timer"); if (el) el.textContent = fmtLeft(s); const left = s.duration-(Date.now()-s.startTs); el?.classList.toggle("low", left<10*60000); if (left<=0){ toast("Time's up. Scoring your exam."); finish(); } }, 1000); }
+  tick = setInterval(()=>{ const el=$("#timer"); if (el) el.textContent = fmtLeft(s); const left = s.duration-(Date.now()-s.startTs); el?.classList.toggle("low", left<Math.min(10*60000, s.duration/10)); if (left<=0){ toast("Time's up. Scoring your exam."); finish(); } }, 1000); }
 function stopTimer(){ if (tick){ clearInterval(tick); tick=null; } }
 
 // ---------- results ----------
@@ -761,6 +809,7 @@ function viewProgress(){
 // ---------- global events ----------
 document.addEventListener("click", e => {
   const t = e.target.closest("button, a, input[type=checkbox], input[type=radio]"); if (!t) return;
+  if (finishIfExpired()) return;
   const d = t.dataset;
   if (d.single){ newSession({mode:"drill", title:"Question " + d.single, items:[d.single], instant:true}); return; }
   if (d.start){ e.preventDefault(); startMode(d.start); return; }
@@ -787,6 +836,14 @@ document.addEventListener("click", e => {
   if (d.dom){ S.studyDomain = d.dom; render(); return; }
   if (d.cmp){ S.compareFilter = d.cmp; render(); return; }
   if (t.id==="clearSearch"){ S.studyFilter=""; render(); return; }
+  if (t.id==="courseTimed" || t.id==="coursePractice"){ startCourseForm(Number($("#courseTest").value),t.id==="courseTimed"); return; }
+  if (t.id==="startCompanion"){
+    const index=Number($("#courseTest").value);
+    const ids=EXAM.questions.filter(q=>q.course===index+1).map(q=>q.id);
+    newSession({mode:"drill",title:"Course companion · Test " + (index+1),items:shuffle(ids.concat(COURSE_TESTS[index].extra)),instant:true});
+    return;
+  }
+  if (t.id==="startTimed"){ startMode("timed", {n:Number($("#timedLength").value)}); return; }
   if (t.id==="startDrill"){ startMode("drill", {d:$("#drillDom").value, t:$("#drillTopic").value, n:$("#drillN").value, unseen:$("#drillUnseen").checked}); return; }
   if (d.history){
     if (S.session && !S.session.done) { toast("Finish the current session before opening a past review."); return; }
@@ -828,7 +885,9 @@ document.addEventListener("click", e => {
   if (d.opt != null && S.session && !S.session.done && !S.session.checked[S.session.items[S.session.idx]]){ const q=Qget(S.session.items[S.session.idx]); e.preventDefault(); pick(q, +d.opt); return; }
 });
 document.addEventListener("change", e => {
+  if (finishIfExpired()) return;
   const t = e.target;
+  if (t.id==="courseTest"){ $("#courseLink").href=courseUrl(Number(t.value)); return; }
   if (t.id==="bankDomain"){ filterBank(); return; }
   if (t.id==="examDate" && t.value){ S.data.planStart=iso(todayISO()); S.data.examDate = t.value; save(); render(); return; }
   if (t.dataset.part != null && S.session){ const s=S.session; const q=Qget(s.items[s.idx]); const a=(s.answers[q.id]||q.parts.map(()=>-1)).slice(); a[+t.dataset.part]=+t.value; s.answers[q.id]=a; save(); const b=$('[data-act="check"]'); if (b) b.disabled=!answered(q,a); return; }
@@ -844,6 +903,7 @@ document.addEventListener("input", e => {
 render();
 
 })();
+
 
 
 
