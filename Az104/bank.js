@@ -3146,6 +3146,386 @@ var EXAM = {
           "learn": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-policy-structure"
         }
       ]
+    },
+    {
+      "id": "saltquay",
+      "title": "Saltquay Marine Surveys",
+      "tabs": [
+        [
+          "Environment",
+          "Surveyors upload soundings to <b>raw</b> and publish processed charts to <b>charts</b> in one StorageV2 account. A contractor already has network access and signs in with Microsoft Entra ID. The account uses a flat namespace. Yesterday a chart was overwritten with an empty file."
+        ],
+        [
+          "Requirements",
+          "Contractors may download published charts only. Editors must recover earlier chart revisions. Raw block blobs can move to a cheaper online tier 45 days after their last modification. A zone outage must leave the account writable without a regional failover."
+        ]
+      ],
+      "qs": [
+        {
+          "id": "saltquay_1",
+          "t": "rbac",
+          "type": "s",
+          "q": "Which assignment gives the contractor exactly the required data access?",
+          "o": [
+            "Storage Blob Data Reader on charts",
+            "Storage Blob Data Reader on the account",
+            "Storage Blob Data Contributor on charts",
+            "Reader on the storage account"
+          ],
+          "a": 0,
+          "x": "Container scope isolates the published charts. The data reader role grants blob reads. The management-plane Reader role alone cannot download the data.",
+          "learn": "https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access"
+        },
+        {
+          "id": "saltquay_2",
+          "t": "stg-data",
+          "type": "s",
+          "q": "Which feature should editors enable before the next overwrite so they can retrieve the previous chart?",
+          "o": [
+            "Container soft delete",
+            "Blob change feed",
+            "Blob versioning",
+            "Point-in-time metrics"
+          ],
+          "a": 2,
+          "x": "Versioning retains the prior blob contents on an overwrite. Container soft delete addresses a different event, and the change feed records changes rather than storing a downloadable prior chart.",
+          "learn": "https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview"
+        },
+        {
+          "id": "saltquay_3",
+          "t": "stg-data",
+          "type": "s",
+          "q": "Which lifecycle rule meets the raw-data requirement without affecting published charts?",
+          "o": [
+            "Prefix charts/ · last modification · cool",
+            "Prefix raw/ · last modification · cool",
+            "Prefix raw/ · last modification · archive",
+            "Prefix raw/ · creation time · cool"
+          ],
+          "a": 1,
+          "x": "The prefix selects the raw container. Modification time restarts the clock when a sounding is updated. Cool remains online, while archive requires rehydration.",
+          "learn": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview"
+        },
+        {
+          "id": "saltquay_4",
+          "t": "stg-accounts",
+          "type": "s",
+          "q": "Which is the least redundant option listed that meets the zone-outage requirement?",
+          "o": [
+            "LRS",
+            "GRS",
+            "RA-GRS",
+            "ZRS"
+          ],
+          "a": 3,
+          "x": "ZRS writes synchronously across zones in one region. GRS and RA-GRS use local redundancy in the primary region and require failover to write in the secondary.",
+          "learn": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+        }
+      ]
+    },
+    {
+      "id": "orchidrail",
+      "title": "Orchid Rail Ticketing",
+      "tabs": [
+        [
+          "Environment",
+          "Tickets runs on a Standard App Service plan. A staging slot already exists. Both slots use the app setting <b>TicketDb</b>. Production uses a live database, and staging uses a disposable copy. An internal fare API exposes only a private address reachable from subnet <b>Integration</b>."
+        ],
+        [
+          "Requirements",
+          "Warm up releases before routing all customers to the new build. Keep each slot bound to its own database. Reach the fare API from Tickets. Add worker instances when the plan's average CPU stays high."
+        ]
+      ],
+      "qs": [
+        {
+          "id": "orchidrail_1",
+          "t": "appservice",
+          "type": "s",
+          "q": "Staging passed its smoke tests. Which operation promotes its warmed-up build under the production hostname?",
+          "o": [
+            "Exchange the two slots’ hostnames in DNS",
+            "Swap staging with production",
+            "Clone production into the staging slot",
+            "Set the staging traffic percentage to 10"
+          ],
+          "a": 1,
+          "x": "A slot swap promotes the staged application to production after warm-up. A 10 percent traffic allocation leaves most customers on the old build.",
+          "learn": "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots"
+        },
+        {
+          "id": "orchidrail_2",
+          "t": "appservice",
+          "type": "s",
+          "q": "What should the release engineer do with TicketDb before promoting the build?",
+          "o": [
+            "Make both values reference the live database",
+            "Copy the staging value into production",
+            "Store TicketDb as an ordinary setting in both slots",
+            "Mark TicketDb as a deployment slot setting"
+          ],
+          "a": 3,
+          "x": "A slot-specific setting stays with its slot during swaps. Production and staging can therefore keep different values under the same setting name.",
+          "learn": "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots"
+        },
+        {
+          "id": "orchidrail_3",
+          "t": "appservice",
+          "type": "s",
+          "q": "Which change gives Tickets an outbound path to the fare API?",
+          "o": [
+            "Integrate Tickets with the Integration subnet",
+            "Create a private endpoint for inbound Tickets traffic",
+            "Add the API subnet to Tickets access restrictions",
+            "Bind the API hostname to the production slot"
+          ],
+          "a": 0,
+          "x": "App Service virtual network integration provides outbound connectivity into the VNet. A private endpoint on Tickets addresses inbound access to the app.",
+          "learn": "https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration"
+        },
+        {
+          "id": "orchidrail_4",
+          "t": "appservice",
+          "type": "s",
+          "q": "Which configuration meets the sustained-load requirement?",
+          "o": [
+            "Raise the plan SKU on a weekly schedule",
+            "Add a CPU metric alert that emails support",
+            "Configure plan autoscale with a CPU scale-out rule",
+            "Set a fixed worker count on the staging slot"
+          ],
+          "a": 2,
+          "x": "Metric-based autoscale on the plan can add workers after average CPU exceeds a threshold for a specified interval. An alert alone sends a notification.",
+          "learn": "https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-get-started"
+        }
+      ]
+    },
+    {
+      "id": "embermill",
+      "title": "Embermill Packaging",
+      "tabs": [
+        [
+          "Environment",
+          "A scanner VM at <b>10.8.1.4</b> sends TCP 443 to a label server at <b>10.8.2.7</b>. Its outbound rules permit the connection. The server subnet NSG allows this flow at priority 200. The server NIC NSG denies it at 180 and allows it at 300. The application listens on 443."
+        ],
+        [
+          "Requirements",
+          "Allow just the scanner’s connection without removing the existing denies. Inspect both incoming rule sets together. Monitor reachability from the scanner over time. Later, expose two label servers behind one private front-end IP."
+        ]
+      ],
+      "qs": [
+        {
+          "id": "embermill_1",
+          "t": "nsg",
+          "type": "s",
+          "q": "Which additional inbound allow rule fixes the current failure with the narrowest scope?",
+          "o": [
+            "Subnet NSG · priority 150 · scanner /32 to TCP 443",
+            "NIC NSG · priority 250 · scanner /32 to TCP 443",
+            "NIC NSG · priority 150 · scanner /32 to TCP 443",
+            "NIC NSG · priority 150 · scanner subnet to TCP 443"
+          ],
+          "a": 2,
+          "x": "Both NSGs must allow the packet. The NIC deny wins over its priority-300 allow. Priority 150 takes precedence, and a /32 selects one source host.",
+          "learn": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-group-how-it-works"
+        },
+        {
+          "id": "embermill_2",
+          "t": "nsg",
+          "type": "s",
+          "q": "Which view shows the rules applied by both NSGs to the label server?",
+          "o": [
+            "NIC effective security rules",
+            "Subnet effective routes",
+            "VM connection troubleshoot results",
+            "NIC effective routes"
+          ],
+          "a": 0,
+          "x": "The NIC’s effective security rules combine rules from its NIC and subnet NSGs. Routes describe forwarding decisions.",
+          "learn": "https://learn.microsoft.com/en-us/azure/virtual-network/diagnose-network-traffic-filter-problem"
+        },
+        {
+          "id": "embermill_3",
+          "t": "monitor",
+          "type": "s",
+          "q": "Which Network Watcher configuration records recurring tests of the actual scanner-to-server connection?",
+          "o": [
+            "An IP flow verify check on TCP 443",
+            "A next hop check for 10.8.2.7",
+            "A connection troubleshoot run to port 443",
+            "A Connection Monitor TCP test to port 443"
+          ],
+          "a": 3,
+          "x": "Connection Monitor repeatedly tests the specified endpoints and protocol. Connection troubleshoot is an on-demand diagnostic.",
+          "learn": "https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview"
+        },
+        {
+          "id": "embermill_4",
+          "t": "dnslb",
+          "type": "s",
+          "q": "Which frontend and backend pairing satisfies the two-server requirement?",
+          "o": [
+            "Public Standard Load Balancer · both server NICs",
+            "Internal Standard Load Balancer · both server NICs",
+            "Internal Standard Load Balancer · scanner NIC",
+            "Public Standard Load Balancer · scanner NIC"
+          ],
+          "a": 1,
+          "x": "An internal frontend supplies the private service address. The two label servers are the destinations and belong in the backend pool.",
+          "learn": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview"
+        }
+      ]
+    },
+    {
+      "id": "birchkiln",
+      "title": "Birchkiln Materials",
+      "tabs": [
+        [
+          "Environment",
+          "The PlantOps group has Contributor on <b>RG-Kiln</b>. KilnVM and an unrelated conveyor VM share the group. KilnVM has a <b>CanNotDelete</b> lock. A change manager with Owner access maintains governance. A finance team tracks actual spend."
+        ],
+        [
+          "Requirements",
+          "PlantOps must resize KilnVM but deletion must stay blocked. One auditor needs read access only to KilnVM. Notify finance at 80 percent of the group's monthly cost target. Future storage account deployments outside approved regions must fail."
+        ]
+      ],
+      "qs": [
+        {
+          "id": "birchkiln_1",
+          "t": "governance",
+          "type": "s",
+          "q": "What must the change manager do to the lock before PlantOps resizes KilnVM to a supported size?",
+          "o": [
+            "Replace it with a ReadOnly lock",
+            "Remove it from the VM temporarily",
+            "Move it to the OS disk temporarily",
+            "Leave the CanNotDelete lock in place"
+          ],
+          "a": 3,
+          "x": "CanNotDelete permits updates, including a supported VM resize. ReadOnly would prevent the update.",
+          "learn": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+        },
+        {
+          "id": "birchkiln_2",
+          "t": "rbac",
+          "type": "s",
+          "q": "Which assignment gives the auditor the required visibility with the narrowest scope?",
+          "o": [
+            "Reader at RG-Kiln",
+            "Reader at KilnVM",
+            "Contributor at KilnVM",
+            "Monitoring Contributor at RG-Kiln"
+          ],
+          "a": 1,
+          "x": "Reader at VM scope grants management-plane read access to that VM. A resource-group assignment extends to the unrelated conveyor VM.",
+          "learn": "https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview"
+        },
+        {
+          "id": "birchkiln_3",
+          "t": "governance",
+          "type": "s",
+          "q": "Which configuration matches finance’s trigger?",
+          "o": [
+            "Subscription budget · forecasted cost · 80%",
+            "RG-Kiln budget · forecasted cost · 80%",
+            "RG-Kiln budget · actual cost · 80%",
+            "Subscription budget · actual cost · 100%"
+          ],
+          "a": 2,
+          "x": "The requirement specifies actual spend and a resource-group target. A monthly budget at that scope can notify finance at the selected threshold.",
+          "learn": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+        },
+        {
+          "id": "birchkiln_4",
+          "t": "governance",
+          "type": "s",
+          "q": "A policy already matches storage accounts outside the approved regions. Which effect meets the deployment requirement?",
+          "o": [
+            "Deny",
+            "Audit",
+            "Append",
+            "AuditIfNotExists"
+          ],
+          "a": 0,
+          "x": "Deny rejects a matching create request. Audit records noncompliance while permitting deployment.",
+          "learn": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-deny"
+        }
+      ]
+    },
+    {
+      "id": "alderfilm",
+      "title": "Alderfilm Restoration",
+      "tabs": [
+        [
+          "Environment",
+          "Render workers are disposable Azure VMs in a scale set. Overnight jobs must keep running if one availability zone fails. Two standalone catalog VMs hold persistent data. A Recovery Services vault already protects them. One catalog VM lost a single manifest file; the rest of the VM is healthy."
+        ],
+        [
+          "Requirements",
+          "Spread render workers across failure locations within one region. Increase worker count when queue demand rises, without changing individual VM sizes. Recover the manifest with minimal disruption. Rehearse regional recovery of the replicated catalog VMs while production stays online."
+        ]
+      ],
+      "qs": [
+        {
+          "id": "alderfilm_1",
+          "t": "vmss",
+          "type": "s",
+          "q": "Which scale-set placement meets the render availability requirement?",
+          "o": [
+            "One availability set across update domains",
+            "Several workers pinned to one availability zone",
+            "A scale set spanning multiple availability zones",
+            "A proximity placement group for all workers"
+          ],
+          "a": 2,
+          "x": "Spreading workers across zones limits the effect of losing one zone, assuming enough surviving capacity. Update domains govern planned updates.",
+          "learn": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-use-availability-zones"
+        },
+        {
+          "id": "alderfilm_2",
+          "t": "vmss",
+          "type": "s",
+          "q": "The queue metric has crossed the high-water mark. Which scale action should the rule take?",
+          "o": [
+            "Increase the instance count",
+            "Increase the worker VM size",
+            "Increase the data disk tier",
+            "Increase the minimum CPU threshold"
+          ],
+          "a": 0,
+          "x": "Scaling out adds workers to process more jobs concurrently. Changing the VM size scales vertically and does not satisfy the stated constraint.",
+          "learn": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-autoscale-overview"
+        },
+        {
+          "id": "alderfilm_3",
+          "t": "backup",
+          "type": "s",
+          "q": "The affected VM supports Azure Backup file recovery. How should the operator recover the manifest?",
+          "o": [
+            "Replace the catalog VM’s OS disk from backup",
+            "Fail over both catalog VMs to the paired region",
+            "Restore the full VM over the existing catalog VM",
+            "Mount the recovery point and copy the file"
+          ],
+          "a": 3,
+          "x": "File recovery exposes files from a VM recovery point so the operator can copy the manifest without rolling back the rest of the VM.",
+          "learn": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-restore-files-from-vm"
+        },
+        {
+          "id": "alderfilm_4",
+          "t": "backup",
+          "type": "s",
+          "q": "Which Site Recovery operation satisfies the rehearsal requirement?",
+          "o": [
+            "Planned failover into the production network",
+            "Test failover into an isolated virtual network",
+            "Unplanned failover into the production network",
+            "Reprotect the VMs in the recovery region"
+          ],
+          "a": 1,
+          "x": "Test failover starts recovery copies without interrupting replication or production. An isolated VNet prevents the test copies from interfering with live systems.",
+          "learn": "https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-test-failover-to-azure"
+        }
+      ]
     }
   ],
   "questions": [

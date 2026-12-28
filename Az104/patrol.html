@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fallout • AZ-104</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20332e,#090f10 75%);color:#e4efdd;font:17px/1.45 "Segoe UI",sans-serif;min-height:100vh;--lime:#baff86;--gold:#ffc172;--line:#40574a}
+main{max-width:1190px;margin:auto;padding:18px 3vw 48px}
+nav,.row,header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav,small,button,select,header,.tag,summary{font:bold 14px/1.4 Consolas,monospace;color:var(--lime)}
+nav{border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:22px;letter-spacing:1px}
+a{color:inherit}nav a{text-decoration:none}a:hover,summary:hover{color:white}
+.grid{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.14fr);gap:clamp(16px,3vw,46px)}
+h1,h2{margin:0;line-height:1;font-family:Impact,"Arial Black",sans-serif;text-transform:uppercase;font-weight:900}
+h1{font-size:clamp(48px,6.9vw,92px);letter-spacing:-.02em;color:#ffe4ac;text-shadow:0 4px #914634;transform:skew(-5deg);margin:12px 0 24px}
+h2{font-size:clamp(36px,5vw,67px);color:var(--gold);margin:16px 0}
+p{margin:10px 0 18px}label{display:block;margin:24px 0 6px}
+button,select{padding:12px 16px;background:#15251f;border:1px solid #68846b;border-radius:4px;cursor:pointer}
+button:hover:not(:disabled),button:focus-visible,button.active{background:#345934;border-color:var(--lime);color:white}
+button:disabled{cursor:default;opacity:.5}
+button.go{background:var(--lime);color:#14271a;font-size:17px;text-transform:uppercase}
+select,.wide{width:100%;margin-bottom:14px;font-size:16px}
+.frame{background:linear-gradient(120deg,#465448,#252e29);padding:11px;border:2px solid #657369;border-radius:18px;box-shadow:0 6px #060907,inset 0 -5px #151f1a}
+.screen{position:relative;border:3px solid #0c1311;border-radius:10px;overflow:hidden}
+svg{display:block;width:100%}
+.screen:after,.meter:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0001 0 1px,transparent 1px 4px);box-shadow:inset 0 0 32px #0009}
+header{position:absolute;inset:0 0 auto;padding:8px 12px;background:#101c19d9;font-size:13px;text-transform:uppercase}
+.pin{position:absolute;transform:translate(-50%,-50%);border:2px solid var(--lime);font-size:17px;padding:0;width:36px;height:35px;background:#0b221bea;box-shadow:0 0 0 3px #13231a88;z-index:1}
+.pin.active,.pin:hover:not(:disabled){background:var(--lime);color:black}
+.dial{display:flex;gap:12px;align-items:center;padding:12px 4px 3px}
+.knob{width:40px;height:40px;border-radius:50%;background:linear-gradient(60deg,#161b17 46%,#b7ad88 47% 53%,#292c24 54%);border:5px ridge #737162;box-shadow:0 3px 4px black}
+.meter{flex:1;position:relative;background:#0a1c13;padding:10px 14px;border:3px inset #363d31;border-radius:9px;color:var(--lime);font:bold 16px Consolas,monospace}
+.track{margin-top:7px;background:#254331;mask:repeating-linear-gradient(to right,black 0 9%,transparent 9% 10%)}
+.hp{height:12px;background:currentColor}
+.warn{color:#ff9270}
+.tag{letter-spacing:1.4px;color:var(--gold);text-transform:uppercase}
+.question{font-size:19px;font-weight:600;margin:12px 0 18px}
+article{min-width:0;overflow-wrap:anywhere}details,pre,.stem{overflow:auto;max-height:32vh;background:#15221f;padding:10px;margin:10px 0}
+summary{cursor:pointer}table{border-collapse:collapse;font-size:15px}td,th{border:1px solid #567366;padding:6px}
+.choice{width:100%;display:grid;grid-template-columns:96px 1fr;gap:6px;text-align:left;margin:7px 0;font:16px/1.35 "Segoe UI",sans-serif;color:#ecf6e5;padding:11px}
+.choice b{font:bold 14px/1.6 Consolas,monospace;color:var(--lime)}
+.controls{margin-top:16px}.feedback{border-left:3px solid currentColor;padding:8px 15px;background:#101b18;margin:14px 0}
+.feedback p{color:#e4efdd}.feedback strong{color:var(--lime)}
+.hurt>.screen:after{animation:red .46s ease-out;z-index:6}
+.hurt>.screen>.still{filter:brightness(.38)}
+.injury{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.injury video{position:absolute;top:8%;height:84%;width:auto;left:50%;transform:translateX(-50%);mix-blend-mode:screen}
+
+@media(prefers-reduced-motion:reduce){.hurt>.screen:after,.injury video{animation:none!important}}.hurt .hp{animation:drain .7s}
+@keyframes drain{from{width:var(--old)}}
+@keyframes red{from{background:#ff180696;box-shadow:inset 0 0 90px #e61300}to{background:transparent}}
+@keyframes drain{from{width:var(--old)}}
+@media(max-width:800px){.grid{grid-template-columns:100%}.frame{max-width:374px;width:100%;margin:auto}.pin{width:31px;height:31px}.choice{grid-template-columns:85px 1fr}nav{font-size:12px}.dial{padding-top:5px}.knob{display:none}}
+body{--lime:#85ff79;background:radial-gradient(ellipse at top,#172a1e,#070e0a 80%)}
+main{max-width:1420px}.grid{grid-template-columns:minmax(0,1.17fr) minmax(0,1fr)}
+aside{position:sticky;top:14px;align-self:start}
+.frame{background:#142016;border-color:#4e6146;border-radius:9px;padding:8px}
+.status,.level,.kill,.caption,.vital{font:bold 15px Consolas,monospace;color:var(--lime);letter-spacing:1px}
+.status{padding:3px 5px 9px}.screen{aspect-ratio:16/9;border-radius:3px;container-type:inline-size;background:#000}
+.still,canvas,.wrist,.endshot{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.robot{width:200%;height:130%;left:-100%;top:-3%}
+.pin{font:bold clamp(14px,3cqw,22px) Consolas;width:clamp(27px,7cqw,48px);height:clamp(26px,5.6cqw,36px);border-radius:0;background:#061306fa;color:#9fff74;border-width:1px 3px;box-shadow:0 0 5px #000}
+.pin.active,.pin.hover{background:#beff75;color:#0a190a;box-shadow:0 0 14px #85ff79;z-index:2}
+.tools{margin-top:15px}.tools button{padding:7px 12px}
+h1{color:#e9e3bd;text-shadow:0 4px #625d40;letter-spacing:.01em}
+.choice{grid-template-columns:108px minmax(0,1fr)}.choice.active{box-shadow:inset 5px 0 var(--lime)}
+.spec{position:absolute;top:14%;left:51%;width:26%;color:#65ffac;background:#052513;font:bold 1.75cqw/1.8 Consolas;text-align:center}dialog{width:min(92vw,760px);background:#08120b;border:1px solid var(--lime);padding:12px}dialog::backdrop{background:#000c}dialog .screen{margin:12px 0}
+.wrist{animation:raise .46s ease-out}.crt{position:absolute;left:18%;top:14%;width:46%;height:64%;overflow:hidden;border-radius:10%;background:black}
+.crt img{height:110%;animation:boot .65s ease-out}.vital,.caption,.kill{position:absolute;bottom:0;background:#061307;left:0;right:0;text-align:center;padding:1.3%;font-size:2.6cqw}
+.vital{font-size:2.15cqw;letter-spacing:0}
+.endshot{animation:reveal .55s .78s both;background:linear-gradient(#07140bcc,#010703f2)}.endshot:has(img){background:black}.dead canvas{z-index:1}.dead .kill{color:#baff86}.dead .screen>img{animation-fill-mode:forwards}
+.kill{bottom:6%;font-size:4cqw;color:#ffde84}.kill small{font-size:2.8cqw}
+.dead .screen>img{animation:impact .9s .14s both}.level{margin-top:16px;color:var(--gold);animation:raise .45s}.level button{margin-left:10px}
+@keyframes raise{from{transform:translateY(85%) rotate(-8deg);opacity:0}}
+@keyframes boot{0%,48%{clip-path:inset(49% 0)}100%{clip-path:inset(0)}}
+@keyframes impact{12%{filter:brightness(1.55)}100%{filter:grayscale(1) brightness(.45)}}
+@keyframes reveal{from{opacity:0;clip-path:inset(49% 0)}to{opacity:1;clip-path:inset(0)}}
+@media(max-width:920px){aside{position:static}.grid{grid-template-columns:100%}.frame,.tools{max-width:620px;width:100%;margin:0 auto}.tools{margin-top:12px}.choice{grid-template-columns:95px minmax(0,1fr)}.meter{font-size:13px}.meter .row{gap:3px}.dial{padding:6px 0 0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important}}
+
+.reel{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#050a06;z-index:3}
+.live{position:absolute;left:20%;width:46%;top:66%;background:#101b10;color:#63ff57;text-shadow:0 0 4px #35f248;font:bold 2.55cqw/1.9 Consolas;text-align:center;z-index:4;border-radius:5px}
+.livebar{position:absolute;bottom:1%;left:24%;width:54%;font:bold 2.5cqw/1.8 Consolas;background:#081708;color:var(--lime);text-align:center;z-index:4}
+#stim{margin:6px auto;display:block;font-size:13px;padding:7px}
+#device .row{gap:5px}#device button{padding:6px 10px}
+.replay{font-size:12px;padding:7px 9px}
+.memorial{aspect-ratio:auto}
+.memorial img{display:block;width:100%;height:auto}
+.memorial:after{display:none}
+.memorial video{object-fit:contain}
+.return-art{display:block;margin:auto;max-width:100%;height:auto;max-height:65vh}
+.dispatch{border-left:3px solid var(--gold);padding:14px 18px;background:#1c291f;margin:20px 0}
+.dispatch p{margin:8px 0 0}
+#continue{margin:4px 0 12px}
+</style></head><body><main>
+<nav><a href="index.html#practice" id="back">← STUDY DESK</a><span>AZ-104 // FALLOUT // V.A.T.S.</span><button id="reset">New patrol</button></nav>
+<div class="grid"><aside id="scene"></aside><article id="panel"></article></div>
+</main><script src="bank.js"></script><script>
+const $=id=>document.getElementById(id), scene=$('scene'),panel=$('panel')
+const roster=[
+[8,'Deathclaw','Head|R. arm|L. arm|Torso|R. leg|L. leg',53,31,37,69,82,67,58,51,53,78,65,85],
+[22,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",46,25,38,43,58,39,49,49,43,68,54,72],
+[21,'Super Mutant Skirmisher','Head|R. arm|L. arm|Torso|R. leg|L. leg',50,46,40,54,56,58,52,70,47,87,58,87],
+[5,'Raider','Head|R. arm|L. arm|Torso|R. leg|L. leg',41,19,35,35,53,40,44,44,37,66,49,72],
+[6,'Radscorpion','Stinger|R. claw|L. claw|Body|R. leg|L. leg',66,31,34,42,59,54,46,62,31,68,65,67],
+[9,'Armored soldier','Head|R. arm|L. arm|Torso|R. leg|L. leg',50,10,40,33,59,31,50,30,45,63,56,55],
+[23,"Gunner Mr. Gutsy","Optic|R. arm|L. arm|Body|Thruster|Sensor",50,23,40,50,60,50,50,40,50,62,61,24],
+[11,'Machine gun turret','Sensor|R. gun|L. gun|Base|R. strut|L. strut',51,16,46,36,62,31,51,55,41,71,59,71],
+[16,'Rabid Mole Rat','Head|Foreleg|Tail|Torso|Back|Hind leg',40,34,38,51,65,61,47,46,54,39,54,59],
+[17,'Behemoth','Head|R. arm|L. arm|Torso|R. leg|L. leg',47,16,36,27,65,28,47,42,41,61,53,57],
+[20,'Albino Mongrel','Head|Foreleg|Hind leg|Torso|Back|Paw',69,43,62,55,42,51,53,45,59,37,71,64],
+[24,"Protectron Devil","Head|R. arm|L. arm|Torso|R. leg|L. leg",51,18,42,41,57,46,51,34,44,65,55,69],
+[25,"Feral Ghoul Roamer","Head|R. arm|L. arm|Torso|R. leg|L. leg",48,22,41,36,58,44,50,51,45,66,56,72],
+[26,"Feral Ghoul Roamer","Head|R. arm|L. arm|Torso|R. leg|L. leg",50,22,38,42,58,41,48,47,42,67,53,64],
+[27,"Feral Ghoul Stalker","Head|R. arm|L. arm|Torso|R. leg|L. leg",47,21,37,42,58,38,48,43,42,62,53,66],
+[28,"Feral Ghoul Stalker","Head|R. arm|L. arm|Torso|R. leg|L. leg",55,23,44,24,61,46,50,46,44,65,55,72],
+[29,"Feral Ghoul Stalker","Head|R. arm|L. arm|Torso|R. leg|L. leg",53,22,42,35,61,45,51,45,46,65,56,67],
+[30,"Feral Ghoul Reaver","Head|R. arm|L. arm|Torso|R. leg|L. leg",52,27,44,37,60,49,50,54,46,72,57,70],
+[31,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",47,26,36,41,62,51,49,46,42,76,53,80],
+[32,'Deathclaw Matriarch','Head|Back|Tail|Torso|Arm|Leg',29,42,44,29,71,45,42,47,32,62,49,65],
+[33,'Mirelurk King','Head|R. arm|L. arm|Torso|R. leg|L. leg',50,23,35,45,60,45,48,43,32,66,57,70],
+[34,'Glowing Mirelurk','Face|R. claw|L. claw|Shell|R. leg|L. leg',49,57,34,62,64,61,49,39,42,76,55,76],
+[35,'Mirelurk Razorclaw','Face|R. claw|L. claw|Shell|R. leg|L. leg',48,54,31,59,64,57,50,36,42,75,55,72],
+[36,'Marsh checkpoint','Reply|Reply|Reply|Reply|Reply|Reply'],
+[38,'Bloatfly','Head|R. wing|L. wing|Abdomen|R. legs|L. legs',54,32,42,22,66,22,54,59,43,48,65,48],
+[39,'Rabid Radstag','R. head|L. head|Antlers|Torso|R. leg|L. leg',43,35,53,27,36,18,52,45,45,61,55,61],
+[40,'Gunner Conscript','Head|R. arm|L. arm|Torso|R. leg|L. leg',48,19,38,34,60,43,50,38,44,65,55,63],
+[41,'Stunted Yao Guai','Head|Foreleg|Hind leg|Torso|Front paw|Rear paw',37,40,47,50,62,52,55,34,42,68,58,70],
+[42,'Assaultron','Head|R. arm|L. arm|Torso|R. leg|L. leg',51,20,41,33,61,33,51,39,44,67,55,64],
+[43,'Mirelurk Queen','Head|R. claw|L. claw|Shell|R. legs|L. legs',45,22,37,45,54,53,57,35,43,68,66,72],
+[44,'Mirelurk Razorclaw','Face|R. claw|L. claw|Shell|R. legs|L. legs',44,37,33,65,62,65,55,42,44,74,53,74],
+[45,'Legendary Glowing Mirelurk','Head|R. claw|L. claw|Shell|R. legs|L. legs',52,55,37,63,64,60,51,37,46,75,56,76],
+[46,'Brotherhood Paladin','Reply|Reply|Reply|Reply|Reply|Reply'],
+[47,'Brotherhood Paladin','Helmet|R. arm|L. arm|Chest|R. leg|L. leg',52,34,41,48,61,48,51,54,43,74,55,74],
+[48,'Synth Strider','Head|R. arm|L. arm|Torso|R. leg|L. leg',51,18,41,34,61,34,51,38,45,60,56,65],
+[49,'Synth Patroller','Head|R. arm|L. arm|Torso|R. leg|L. leg',51,22,40,37,61,37,51,44,48,62,58,70],
+[50,'Synth','Head|R. arm|L. arm|Torso|R. leg|L. leg',49,22,40,36,58,36,49,42,44,65,55,66],
+[51,'Legendary Synth Strider','Head|R. arm|L. arm|Torso|R. leg|L. leg',52,25,42,36,61,43,51,44,42,65,55,61],
+[52,'Synth Leader','Head|R. arm|L. arm|Torso|R. leg|L. leg',52,25,43,40,62,34,53,42,43,65,56,59],
+[53,"Bloatfly","Head|R. wing|L. wing|Body|R. legs|L. legs",39,46,30,36,45,29,49,48,34,63,45,64],
+[54,"Radroach","Head|R. legs|L. legs|Shell|R. feeler|L. feeler",50,60,40,50,60,50,50,42,40,69,60,69],
+[55,"Radroach","Head|R. legs|L. legs|Shell|R. feeler|L. feeler",52,43,35,53,64,45,53,26,45,66,64,64],
+[56,"Radroach","Head|R. legs|L. legs|Shell|R. feeler|L. feeler",50,61,40,51,60,51,50,41,40,69,60,69],
+[57,"Raider","Head|R. arm|L. arm|Torso|R. leg|L. leg",51,24,42,35,60,46,51,42,45,64,55,67],
+[58,"Raider Scum","Head|R. arm|L. arm|Torso|R. leg|L. leg",52,27,42,37,61,47,52,49,42,58,56,68],
+[59,"Raider","Head|R. arm|L. arm|Torso|R. leg|L. leg",51,22,42,39,61,47,52,40,43,55,53,70],
+[60,"Raider","Head|R. arm|L. arm|Torso|R. leg|L. leg",50,21,41,37,60,34,50,41,43,66,53,59],
+[61,"Brotherhood Aspirant","Reply|Reply|Reply|Reply|Reply|Reply"],
+[62,"Brotherhood Aspirant","Head|R. arm|L. arm|Torso|R. leg|L. leg",51,17,41,34,61,34,51,38,45,69,55,72],
+[63,"Glowing Radroach","Head|R. legs|L. legs|Shell|R. feeler|L. feeler",50,68,40,50,60,48,50,43,40,74,60,74],
+[64,"Radroach","Head|R. legs|L. legs|Shell|R. feeler|L. feeler",50,61,40,52,60,52,50,44,40,70,60,70],
+[65,"Raider","Head|R. arm|L. arm|Torso|R. leg|L. leg",52,20,42,40,62,42,52,41,47,75,56,78],
+[66,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",50,20,40,34,61,39,51,44,46,61,56,66],
+[67,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",51,21,42,38,60,39,51,41,43,64,53,65],
+[68,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",51,22,41,32,61,38,51,43,44,62,55,65],
+[69,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",53,33,43,43,63,48,53,51,44,66,56,70]
+]
+let targets,streak,critical,order
+const talking=()=>[36,46,61].includes(roster[kind]?.[0])
+const brotherhood=()=>[46,47,61,62].includes(roster[kind]?.[0])
+let armor=false,evaded=0
+const asset=id=>[2,9,11].includes(id)||id>=16&&id<=35?'vats104/clear/'+id+'.png':id>=16?'vats104/reel/'+id+'.png':'vats104/'+id+'.png'
+const photo=(id,cls='')=>`<img alt="" class="still ${cls}" src="${asset(id)}">`
+let run=1,priorHits=0,remaining=[],bonus=0
+const points=()=>Math.min(10,hits+(run>=2?bonus+evaded:0))
+const scoreLabel=()=>points()+' / 10'+(bonus?' · +1 STIMPAK':'')+(evaded?' · +1 PASS':'')
+const totalHits=()=>priorHits+hits
+const level=()=>1+Math.floor(totalHits()/4)
+const cargo=['water filters','medical supplies','spare generator parts','food rations','radio batteries']
+const supply=round=>cargo[(round-1)%cargo.length]
+function specialScreen(){
+return photo(1)+'<div class="spec">HP '+hp+' / 100 &nbsp; LV '+level()+' &nbsp; XP '+totalHits()*25+'</div>'
+}
+let packs=0,used=0
+const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
+function film(box,file,done,manual=false){
+ if(!box.isConnected)return
+ box.querySelectorAll('video.reel,.live,.livebar').forEach(el=>el.remove())
+ if(!manual&&!motion()){done?.();return}
+ const v=document.createElement('video')
+ v.className='reel';v.muted=true;v.playsInline=true
+ v.src=(['status','lower','raise'].includes(file)?'vats104/clear/':'vats104/reel/')+file+'.mp4'
+ v.loop=file==='status'
+ const end=()=>{if(v.parentElement===box&&box.isConnected){v.remove();done?.()}}
+ v.onended=v.onerror=end
+ box.append(v);v.play().catch(end)
+}
+function statusVideo(box,raise=true){
+ if(!motion())return
+ const show=()=>{
+ film(box,'status')
+ box.insertAdjacentHTML('beforeend',`<div class="live">HP ${hp}/100 · LV ${level()} · ${totalHits()*25} XP</div><div class="livebar">STIMPAK (${packs}) &nbsp; / &nbsp; SCORE ${points()}/10</div>`)
+ }
+ if(raise)film(box,'raise',show);else show()
+}
+function pip(){
+return `<div class="wrist">${photo(2)}<div class="crt">${photo(12)}<div class="vital">HP ${hp}/100 &nbsp; LV ${level()} &nbsp; XP ${totalHits()*25}</div></div><div class="caption">PIP-BOY &nbsp; // &nbsp; CONDITION &nbsp; ${hp}%</div></div>`
+}
+function hud(old){
+return `<div class="dial"><div class="meter ${hp<80?'warn':''}"><div class="row"><span>HP ${hp}/100</span><span>LV ${level()} · ${totalHits()*25} XP</span><span>CRIT ${streak%3}/3</span></div>${armor?'<div>◆ ARMOR · Blocks next 10 HP loss</div>':''}<div class="track"><div class="hp" style="--old:${old}%;width:${hp}%"></div></div></div></div>`
+}
+function display(pins=false,result='',old=hp){
+const [id,name,parts,...coords]=roster[kind]
+const speech=talking()
+const clip=({63:'glowing-roach',64:'roach-road',65:'raider-woods',66:'ghoul-avenue',67:'ghoul-brush',68:'ghoul-charge',69:'ghoul-crawl',53:'fly-woods',54:'roach-pipe',55:'roach-door',56:'roach-crate',57:'raider-hall',58:'scum',59:'raider-rail',60:'raider-door',61:'aspirant-talk',62:'aspirant-attack',48:'strider',49:'patroller',50:'synth',51:'legendary-strider',46:'bos-talk',47:'bos-attack',43:'queen',44:'razor-marsh',45:'legendary-glowing',42:'assaultron',41:'yao-guai',38:'bloatfly',39:'radstag',40:'gunner',32:'matriarch',33:'king',34:'glowing',35:'razor',36:'truce',22:'ghoul',23:'gutsy',24:'protectron',25:'roamer',26:'roamer-yard',27:'stalker',28:'stalker-street',29:'stalker-alley',30:'reaver',31:'ghoul-close',8:'claw',6:critical?'crit':'sting',16:'mole',17:'boss',20:critical?'mongrel-crit':'mongrel',21:critical?'skirmisher-vats':'skirmisher'})[id]
+const passed=result==='evaded'
+const recorded=clip&&(result==='dead'||result==='safe'||passed)&&motion()
+targets=parts.split('|').map((s,i)=>[s,coords[i*2],coords[i*2+1]])
+const down=result==='dead',safe=result==='safe',up=(down||safe)&&totalHits()%4===0
+if(id===6)targets=[['Stinger',57,21],['R. claw',34,60],['L. claw',67,64],['Body',51,72],['R. leg',42,82],['L. leg',63,80]]
+if(id===8&&n>0)targets=[['Head',55,29],['R. arm',37,50],['L. arm',63,44],['Torso',46,39],['R. leg',38,68],['L. leg',54,60]]
+if((pins||result)&&n%2===1)targets=[targets[0],targets[4],targets[5],targets[3],targets[1],targets[2]]
+let content=photo(id===6?18:(pins||result)&&id===8&&n>0?19:id,id===10?'robot':'')
+if(passed)content+='<div class="kill">SAFE PASSAGE · +1 POINT</div>'
+if(result==='blocked')content+='<div class="kill">ARMOR ABSORBED THE HIT</div>'
+if(safe)content=photo(brotherhood()?id:37)+'<div class="kill">SAFE PASSAGE · +25 XP</div>'
+if(pins&&!speech)content+=targets.slice(0,options.length).map(([label,x,y],i)=>`<button data-pick="${i}" class="pin" aria-label="${label} choice ${i+1}" style="left:${x}%;top:${y}%">${i+1}</button>`).join('')
+if(result==='hurt')content+='<div class="injury"><video muted loop playsinline poster="vats104/clear/injured.png" src="vats104/clear/injured.mp4" aria-label="Vault Boy walking with his arm in a sling"></video></div>'
+if(down){
+const cut=id===8||id===7?15:id===5?14:id===9?13:0
+content+=`<canvas></canvas><div class="endshot">${cut?photo(cut):''}<div class="kill">${critical?'★ CRITICAL STRIKE':[34,35].includes(id)?'PATH CLEARED':id===17?'BOSS HIT':'TARGET ELIMINATED'}<br><small>${name.toUpperCase()} &nbsp; +25 XP</small></div></div>`
+}
+scene.innerHTML=`<div class="frame ${result}"><div class="row status"><span>${speech?'SPEECH':pins?'V.A.T.S.':result==='hurt'?'STAT':'VAULT 104'}</span><span>${result==='hurt'?'DAMAGE −10 HP':name.toUpperCase()}</span></div><div class="screen">${content}</div>${hud(old)}</div>
+<div class="row tools"><button id="stat">Pip-Boy [P] · ${packs} Stimpak${packs===1?'':'s'}</button>${(down||safe||passed)&&clip?'<button class="replay" id="replay">↻ Replay</button>':''}<small id="scoreLabel">${bonus||evaded||!pins?scoreLabel():brotherhood()?'CHECKPOINT':speech?'MARSH ROAD':'LOCK TARGET'}</small></div>
+${up?'<div class="level">★ LEVEL UP &nbsp; // &nbsp; LEVEL '+level()+' <button id="stats">S.P.E.C.I.A.L.</button></div>':''}
+<dialog id="device"><div class="row"><small>PIP-BOY · LV ${level()} · ${totalHits()*25} XP</small><button id="close">Close ×</button></div><div class="screen">${pip()}</div><div class="row"><button id="health">Status</button><button id="stim">Stimpak</button><button id="special">S.P.E.C.I.A.L.</button></div></dialog>`
+const device=$('device'),view=device.querySelector('.screen')
+let injecting=false
+const canHeal=()=>run>=2&&packs>0&&hp<100&&!injecting
+const refreshStim=()=>{
+ $('stim').disabled=!canHeal()
+ $('stim').textContent='Stimpak ('+packs+')'+(run<2?' · Unlocks on patrol 2':hp===100?' · Full HP':packs?(bonus?' +10 HP only':' +10 HP · +1 point'):'')
+}
+function closeDevice(){
+ injecting=false
+ device.close();view.innerHTML=''
+}
+const open=special=>{
+if(injecting)return
+$('device').querySelector('.screen').innerHTML=special?specialScreen():pip()
+const raising=!device.open
+if(raising)device.showModal()
+refreshStim()
+if(!special)statusVideo(view,raising)
+}
+$('stat').onclick=$('health').onclick=()=>open(false)
+$('special').onclick=()=>open(true)
+$('close').onclick=()=>film(view,'lower',closeDevice)
+device.onclose=()=>{if(!device.open){injecting=false;view.innerHTML=''}}
+$('stim').onclick=()=>{
+ if(!canHeal())return
+ injecting=true
+ const credit=!bonus
+ bonus=1
+ packs--;used++;hp=Math.min(100,hp+10)
+ refreshStim()
+ scene.querySelector('.dial').outerHTML=hud(hp)
+ $('scoreLabel').textContent=scoreLabel()
+ $('rescue')?.remove()
+ $('stat').textContent='Pip-Boy [P] · '+packs+' Stimpak'+(packs===1?'':'s')
+ const main=scene.querySelector('.frame .screen')
+ if(result==='hurt'){main.querySelector('.reel')?.remove();main.querySelector('.injury')?.remove();main.querySelector('.still').style.filter='none';scene.querySelector('.status span:last-child').textContent=credit?'HEALED +10 HP · +1 POINT':'HEALED +10 HP'}
+ view.innerHTML=pip()
+ film(view,used%2?'stim':'stim2',closeDevice)
+}
+const screen=scene.querySelector('.frame .screen')
+if(id===36&&pins&&!part)film(screen,'guard')
+if(result==='hurt'&&motion()){
+ const injury=screen.querySelector('.injury')
+ const walk=injury.querySelector('video')
+ const frame=screen.parentElement
+ const showDamage=()=>{
+  if(!injury.isConnected)return
+  frame.classList.add('hurt')
+  injury.hidden=false
+  walk.play().catch(()=>{})
+ }
+ if(brotherhood()){
+  frame.classList.remove('hurt')
+  injury.hidden=true
+  film(screen,id===61||id===62?'aspirant-hit':'bos-hit',showDamage)
+ }else showDamage()
+ 
+}
+if($('replay'))$('replay').onclick=()=>film(screen,clip,null,true)
+if(up)$('stats').onclick=()=>open(true)
+function levelAfter(delay){
+if(!up)return
+setTimeout(()=>{
+if(screen.isConnected&&!screen.querySelector('video'))screen.innerHTML=specialScreen()+'<div class="kill">★ LEVEL UP · '+level()+'</div>'
+},delay)
+}
+if(recorded)film(screen,clip,()=>levelAfter(650))
+else if(down){impact(scene.querySelector('canvas'));levelAfter(2500)}
+}
+function ashCloud(ctx,img,age){
+if(!img.naturalWidth||age<0||age>1)return
+const robot=roster[kind][0]===10
+const center=[520,509,535,423,477,482,503,498,468,468,533][kind]??(kind===24?520:480)
+const radius=[260,104,205,91,205,107,156,124,160,155,208][kind]??150
+ctx.save()
+ctx.globalAlpha=Math.max(0,1-age*age)
+for(let j=0;j<900;j++){
+const seed=Math.sin(j*321.4)*10234
+const f=seed-Math.floor(seed),a=j*2.39996,r=Math.sqrt(f)
+const x=center+radius*Math.cos(a)*r,y=269+215*Math.sin(a)*r
+const t=Math.max(0,age-y*.00055),size=(critical?14:10)*(1-t)
+const dx=x+t*(x-center)*2+t*t*220,dy=y-t*(140+f*420)+t*t*330
+const u=robot ? .5+x/1920 : x/960,v=robot?(y/540+.03)/1.3:y/540
+ctx.drawImage(img,u*img.naturalWidth,v*img.naturalHeight,6,6,dx,dy,size,size)
+}
+ctx.restore()
+}
+function impact(canvas){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+const ctx=canvas.getContext('2d'),start=performance.now(),crit=critical
+canvas.width=960;canvas.height=540
+const shots=chosen.map((index,j)=>{
+const [,x,y]=targets[index]
+return {x:x*9.6,y:y*5.4,delay:j*65,sparks:Array.from({length:crit?125:55},()=>{
+const angle=Math.random()*Math.PI*2,speed=100+Math.random()*(crit?800:480)
+return [Math.cos(angle)*speed,Math.sin(angle)*speed,Math.random()*4+1]
+})}
+})
+function draw(now){
+if(!canvas.isConnected)return
+ctx.clearRect(0,0,960,540)
+ashCloud(ctx,canvas.previousElementSibling,(now-start-180)/980)
+for(const {x,y,delay,sparks} of shots){
+const t=(now-start-delay)/1000
+if(t<0)continue
+ctx.globalAlpha=1
+if(t<.14){
+ctx.strokeStyle='#fff6ab';ctx.lineWidth=6;ctx.beginPath()
+for(const f of [Math.max(0,t/.14-.35),t/.14])ctx.lineTo(100+(x-100)*f,540+(y-540)*f)
+ctx.stroke();continue
+}
+const s=t-.14
+ctx.globalAlpha=Math.max(0,1-s*1.4)
+ctx.strokeStyle=crit?'#ffd454':'#98ff6f';ctx.lineWidth=4
+ctx.beginPath();ctx.arc(x,y,18+s*170,0,Math.PI*2);ctx.stroke()
+for(const [vx,vy,w] of sparks){
+ctx.fillStyle=w>3?'#ff9d38':'#fffabd'
+ctx.fillRect(x+vx*s,y+vy*s+510*s*s,w*2,w)
+}
+}
+if(now-start<1200)requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+}
+const all=[...EXAM.questions,...EXAM.cases.flatMap(c=>c.qs.map(q=>({...q,c,d:EXAM.domains.find(d=>d.topics.some(t=>t.id===q.t)).id})))]
+const banks=[['All questions',all],...EXAM.domains.map(d=>[d.name,all.filter(q=>q.d===d.id)]),...EXAM.practiceForms.map((ids,i)=>['Local test '+(i+1),all.filter(q=>ids.includes(q.id))]),['Case studies',all.filter(q=>q.c)]]
+const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){let r=Math.floor(Math.random()*(j+1));[a[r],a[j]]=[a[j],a[r]]}return a}
+let patrolMode="mixed",bank=0,deck=[],n,hits,hp,q,part,answers,options,chosen,locked,misses,kind
+function lobby(){
+run=1;priorHits=bonus=0;remaining=[]
+locked=true;packs=used=0;streak=0;hits=0;hp=100;kind=0;display();$('reset').hidden=true
+panel.innerHTML=`<div class="tag">V.A.T.S. &nbsp; / &nbsp; Vault 104</div><h1>Fallout</h1>
+<p>Survive ten encounters. In combat, aim at a body part to choose your answer. Meet the Brotherhood halfway through Mixed or Bunker Patrol. On Marsh Patrol, talk your way past a checkpoint halfway through.</p>
+<p>Each wrong answer costs 10 HP. Score <b>8 out of 10</b> to survive. On patrol 1, you must get all 8 points from correct answers.</p><p>Get three answers right in a row for a critical strike and a Stimpak. From patrol 2 onward, press P to use a Stimpak and restore 10 HP. The first Stimpak used on each patrol from patrol 2 onward also adds one point. Extra doses only heal. Earn 25 XP per correct answer and level up every 100 XP.</p>
+<label class="tag" for="bank">Question bank</label><select id="bank">${banks.map(([label,pool],i)=>`<option value="${i}" ${i==bank?'selected':''}>${label} (${pool.length})</option>`).join('')}</select>
+<label class="tag" for="enemies">Encounters</label><select id="enemies"><option value="mixed">Mixed patrol · Brotherhood checkpoint</option><option value="ruins" ${patrolMode==="ruins"?"selected":""}>Ruins Patrol · Glowing Radroach, Raiders &amp; Ghouls</option><option value="bunker" ${patrolMode==="bunker"?"selected":""}>Bunker Patrol · Radroaches, Raiders &amp; Brotherhood</option><option value="synth" ${patrolMode==="synth"?"selected":""}>Synth Patrol · All five Synth types</option><option value="marsh" ${patrolMode==="marsh"?"selected":""}>Marsh Patrol · Mirelurk Queen &amp; a speech check</option><option value="reel" ${patrolMode==="reel"?"selected":""}>Robots &amp; Ghouls · 10 encounters</option></select>
+<button class="go wide" id="start">Start patrol →</button><small>Answers save to Progress · Attempts in this browser</small>`
+$('start').onclick=()=>{bank=+$('bank').value;patrolMode=$('enemies').value;start()}
+}
+function start(){
+ packs=used=streak=priorHits=0
+ run=1
+ remaining=shuffle(banks[bank][1])
+ beginLeg()
+}
+function continuePatrol(){
+ priorHits+=hits
+ run++
+ beginLeg()
+}
+const progressURL=location.search==='?review'?'../../Az104/Web%20Testing%20App/index.html#progress':'index.html#progress'
+let logEntry
+function saveResponse(){
+ const response=['s','yn'].includes(q.type)?answers[0]:answers.slice()
+ logEntry.answers[q.id]=response
+ logEntry.secs=Math.round((Date.now()-logEntry.ts)/1000)
+ try{
+  localStorage.setItem('az104.patrol.'+logEntry.ts,JSON.stringify(logEntry))
+  logEntry.saved=true
+ }catch{logEntry.saved=false}
+}
+function beginLeg(){
+ const routeName={mixed:'Mixed',ruins:'Ruins',bunker:'Bunker',synth:'Synth',reel:'Robots & Ghouls',marsh:'Marsh'}[patrolMode]
+ logEntry={ts:Date.now(),title:'Vault 104 · '+routeName+' patrol '+run+' · '+banks[bank][0],answers:{}}
+
+const robots=[6,11,28], families=[[1,18],[12,13],[14,15,16],[17]]
+const ghouls=shuffle(families).map(group=>shuffle(group)[0])
+const newcomers=[24,25,26,27]
+const rotating=run===1?newcomers:run===2?[4,8,shuffle([3,5,7])[0]]:shuffle([3,4,5,7,8,...newcomers]).slice(0,3)
+const synths=[34,35,36,37,38]
+const streetGhouls=shuffle([52,53,54,55])
+order=patrolMode==='ruins'
+ ? [50,streetGhouls[0],51,streetGhouls[1],49,43,streetGhouls[2],44,streetGhouls[3],17]
+ : patrolMode==='bunker'
+ ? run%2 ? [39,40,43,41,47,45,42,7,46,44] : [39,50,51,41,47,45,49,7,46,44]
+ : patrolMode==='synth'
+ ? [...shuffle([...synths.slice(0,3),...robots,7,5]),38,37]
+ : patrolMode==='marsh'
+ ? [2,ghouls[0],19,shuffle(robots)[0],23,30,run===1?21:shuffle([10,21,22])[0],20,31,29]
+ : patrolMode==='reel'
+ ? shuffle([...robots,...families.flatMap(group=>shuffle(group).slice(0,2))])
+ : [...shuffle([...rotating,0,2,10,run===1?28:shuffle(robots)[0],...ghouls.slice(0,5-rotating.length)]),9]
+if(patrolMode==='reel'&&run%2===0){
+ order=order.map(i=>i===1?streetGhouls[0]:i===18?streetGhouls[1]:i)
+}
+if(patrolMode==='mixed'){
+ // Trade one ghoul slot for the checkpoint, keeping the boss at the end.
+ const slot=order.indexOf(ghouls[0])
+ order[slot]=order[4]
+ order[4]=run%2?32:47
+ if(run>=2){
+  order[order.indexOf(0)]=shuffle([40,41,42,49,50])[0]
+  if(order.includes(3))order[order.indexOf(3)]=shuffle([43,44,45,46,51])[0]
+  if(order.includes(24)&&run%2===0)order[order.indexOf(24)]=39
+ }
+ if(run>=2)order[order.indexOf(ghouls[1])]=shuffle(synths)[0]
+}
+armor=false
+evaded=0
+const previous=new Set(deck)
+deck=remaining.splice(0,10)
+if(deck.length<10){
+ const held=new Set(deck)
+ const fresh=shuffle(banks[bank][1])
+ // Draw the tail of the old cycle first. Keep duplicates out of this leg.
+ remaining=fresh.sort((a,b)=>Number(previous.has(a))-Number(previous.has(b)))
+ const refill=remaining.filter(x=>!held.has(x)).slice(0,10-deck.length)
+ deck.push(...refill)
+ remaining=remaining.filter(x=>!refill.includes(x))
+}
+n=hits=bonus=0;hp=100;misses=[];$('reset').hidden=false;loadQuestion()}
+function loadQuestion(){q=deck[n];kind=order[n];part=0;answers=[];round()}
+const count=()=>q.type==='o'?q.items.length:q.type==='m'?q.a.length:1
+const last=()=>!q.parts||part===q.parts.length-1
+function evadeCheckpoint(){
+ if(locked||!brotherhood()||!talking()||run<2||part||evaded)return
+ locked=true
+ evaded=1
+ critical=false
+ remaining.push(q)
+ display(false,'evaded')
+ panel.innerHTML='<div class="tag">Brotherhood of Steel · +1 patrol point</div><h2>Safe passage</h2><p>You wave goodbye and head down the road. This question returns to the bank. No answer, XP or critical charge was recorded.</p><button class="go wide" id="next">Next encounter →</button>'
+ $('next').onclick=()=>{n++;loadQuestion()}
+ window.scrollTo(0,0)
+}
+function round(){
+locked=false;chosen=[]
+let list=q.parts?q.parts[part].o:q.items?[...q.items,...q.pool]:q.o
+options=shuffle(list.map((text,id)=>({text,id})))
+display(true)
+const speech=talking()
+panel.innerHTML=`<div class="row"><span class="tag">Patrol ${run} · Encounter ${n+1} / 10</span><small>${q.id} · ${EXAM.domains.find(d=>d.id===q.d).name}</small></div>
+${run>1&&n===0?'<p class="tag">Supply run · Recover '+supply(run)+' for Vault 104</p>':''}
+${brotherhood()&&talking()&&!part?`<div class="feedback"><strong>Brotherhood of Steel · Checkpoint</strong>
+<p>“State your business, Vault Dweller.”</p>
+<p>${run>=2?'Talk your way out for one patrol point and skip this question, or attack and answer correctly to earn armor against your next 10 HP loss.':'Answer below to talk your way out, or attack and answer in V.A.T.S. Free passage and armor unlock on patrol 2.'}</p>
+<div class="row"><button id="talk">${run>=2?'Talk your way out · Skip':'Talk your way out'}</button><button id="attack">Attack</button></div></div>`:brotherhood()&&!talking()?'<div class="tag">Brotherhood of Steel · Attack</div>':''}
+${kind===23?'<div class="feedback"><strong>Lower your weapon.</strong> A settler guards the only dry road across the marsh. She needs help with a problem at the relay station. Give her the right advice to earn her trust.</div>':''}
+${q.c?`<details><summary>Case file · ${q.c.title}</summary>${q.c.tabs.map(([k,v])=>'<h3>'+k+'</h3>'+v).join('')}</details>`:''}
+${q.stem?'<div class="stem">'+q.stem+'</div>':''}
+<div class="question">${q.q}</div>
+${q.parts?`<p>Part ${part+1} of ${q.parts.length} • ${q.parts[part].l}</p>`:''}
+<small>${q.items?'Select '+count()+' actions in order':speech?(count()>1?'Choose '+count()+' replies':'Choose your reply'):count()>1?'Select '+count()+' targets':'Select one numbered target'} · Use 1–${options.length} or click</small>
+${options.map((o,i)=>`<button class="choice" data-pick="${i}"><b>${i+1} ${targets[i][0]}</b><span>${o.text}</span></button>`).join('')}
+<div class="row controls"><button id="undo">${part?'Previous part':'Clear'}</button><button class="go" id="fire">${last()?(speech?'Reply':'Fire'):'Next part'} ↵</button></div>`
+if($('talk')){
+ $('talk').onclick=run>=2?evadeCheckpoint:()=>{$('talk').closest('.feedback').innerHTML='<strong>Brotherhood of Steel · Talk your way out</strong><p>Give the guard the right answer to get through.</p>';document.querySelector('.choice').focus()}
+ $('attack').onclick=()=>{kind=kind===47?48:33;round()}
+}
+$('fire').onclick=fire
+$('undo').onclick=()=>{if(part){part--;answers.pop();round()}else{chosen=[];sync()}}
+document.querySelectorAll('.choice').forEach((b,i)=>{
+const pin=scene.querySelectorAll('.pin')[i]
+if(!pin)return
+b.onmouseenter=b.onfocus=()=>pin.classList.add('hover')
+b.onmouseleave=b.onblur=()=>pin.classList.remove('hover')
+})
+sync();window.scrollTo(0,0)
+}
+function sync(){
+document.querySelectorAll('[data-pick]').forEach(b=>{
+let i=+b.dataset.pick,pos=chosen.indexOf(i)
+b.classList.toggle('active',pos>=0);b.setAttribute('aria-pressed',pos>=0)
+if(b.classList.contains("choice"))b.firstElementChild.textContent=(pos<0?'':q.items?(pos+1)+'. ':'✓ ')+(i+1)+' '+targets[i][0]
+})
+$('fire').disabled=chosen.length!==count()
+}
+function pick(i){
+if(locked||!options[i])return
+if(chosen.includes(i))chosen=chosen.filter(x=>x!==i)
+else if(count()===1)chosen=[i]
+else if(chosen.length<count())chosen.push(i)
+sync()
+}
+function correct(q,a){
+if(q.parts)return q.parts.every((p,i)=>p.a===a[i])
+if(q.items)return q.items.every((item,i)=>item===a[i])
+if(q.type==='m')return q.a.length===a.length&&q.a.every(i=>a.includes(i))
+return q.a===a[0]
+}
+function fire(){
+if(locked||chosen.length!==count())return
+answers.push(...chosen.map(i=>q.items?options[i].text:options[i].id))
+if(!last()){part++;round();return}
+locked=true
+let ok=correct(q,answers),old=hp
+saveResponse()
+streak=ok?streak+1:0;critical=streak>0&&streak%3===0
+if(critical)packs++
+const blocked=!ok&&armor&&run>=2
+if(ok){
+ hits++
+ if(brotherhood()&&!talking()&&run>=2)armor=true
+}else{
+ if(blocked)armor=false
+ else hp-=10
+ misses.push(q)
+}
+const speech=talking()
+display(false,ok?(speech?'safe':'dead'):blocked?'blocked':'hurt',old)
+const key=q.parts?q.parts.map((p,i)=>`<p>${p.l} — ${p.o[answers[i]]===p.o[p.a]?'✓':'You chose '+p.o[answers[i]]+' →'} <strong>${p.o[p.a]}</strong></p>`).join(''):
+`<p>You chose · ${q.items?answers.join(' → '):answers.map(i=>q.o[i]).join(' + ')}</p><strong>Correct · ${solution(q)}</strong>`
+panel.innerHTML=`<div role="status"><div class="tag">Encounter ${n+1} / 10</div><h2>${blocked?'Armor absorbed the hit':speech?(ok?'Safe passage':brotherhood()?'Under fire · −10 HP':'Detour · −10 HP'):ok?(critical?'Critical hit':[34,35].includes(roster[kind][0])?'Path cleared':kind===9?'Boss hit':'Target down'):'−10 HP'}</h2></div>
+${brotherhood()?(ok?(brotherhood()&&talking()?'<p>The guard lets you pass.</p>':armor?'<p>Armor plating recovered. Your next miss costs no HP. It still counts as a missed answer.</p>':'<p>Checkpoint cleared. Armor unlocks on patrol 2.</p>'):'<p>The guard opens fire.</p>'):speech?(ok?'<p>She lowers her rifle and lets you cross. Follow the road to the docks.</p>':'<p>You back away peacefully. Wading through the irradiated shallows costs 10 HP.</p>'):''}
+${critical?'<p class="tag">+1 Stimpak · '+(run<2?'Available on patrol 2':'Open Pip-Boy to heal')+'</p>':''}<div class="feedback"><b>${q.q}</b>${ok?'':key}<p>${q.x||''}</p></div>
+${n===9&&run>=2&&packs&&!bonus&&points()===7?'<p id="rescue" class="tag">One point short. Use a Stimpak in your Pip-Boy before viewing results to reach 8/10.</p>':''}
+${logEntry.saved?"":"<p role=alert>Browser storage unavailable. This answer has not been saved.</p>"}<button class="go wide" id="next">${n===9?'See results':'Next encounter'} →</button>`
+$('next').onclick=()=>{if(++n===10)finish();else loadQuestion()}
+window.scrollTo(0,0)
+}
+function solution(q){return q.parts?q.parts.map(p=>p.l+' — '+p.o[p.a]).join('<br>'):q.items?q.items.join(' → '):[q.a].flat().map(i=>q.o[i]).join(' + ')}
+function finish(){
+const won=points()>=8
+if(won)scene.innerHTML=`<div class="frame"><img class="return-art" src="vats104/reel/vault-supplies.png" alt="The Vault Dweller walks alone into the desert.">${hud(hp)}</div>`
+else {
+scene.innerHTML='<div class="frame"><div class="screen memorial"><img src="vats104/reel/game-over.png" alt="A skeleton lies in the desert beneath the sun."></div></div>'
+film(scene.querySelector('.memorial'),patrolMode==='marsh'?'wreck':misses.length>=5?'fall2':'fall')
+}
+panel.innerHTML=`<div class="tag">Patrol ${run} · ${banks[bank][0]}</div><h2>${won?'You survived':'Game over'}</h2><p><b>${points()*10}%</b> · ${hits}/${10-evaded} correct${evaded?" + 1 passage point":""}${bonus?" + 1 Stimpak point":""} · ${hp} HP remaining</p>
+${won?`<div class="dispatch"><div class="tag">Incoming transmission · Vault 104</div><p>“${run===1?'We got your signal.':'The '+supply(run)+' made it through.'} We need you to stay out a little longer. We’re running low on ${supply(run+1)}. Can you bring some back?”</p></div>
+<p>Patrol ${run+1} starts at full health with 10 more questions. Keep your level, XP, streak and ${packs} Stimpak${packs===1?'':'s'}. You need 8 points. Your first Stimpak can add 1.${['mixed','bunker'].includes(patrolMode)?" At the Brotherhood checkpoint, skip one question for a point or fight for armor.":""}</p>
+<button class="go wide" id="continue">Continue patrol →</button>`:'<p>The dust settles over your last transmission. You needed 8 points to survive.</p>'}
+<div class="row"><button class="${won?'':'go'}" id="again">${won?'Start over':'Play again'}</button><button id="change">Change bank</button></div>
+<p>${logEntry.saved?'<a href="'+progressURL+'">Review answers in Progress →</a>':'Browser storage unavailable. Review your answers here.'}</p>
+${misses.length?'<h3>Missed questions</h3>':''}${misses.map(m=>`<details><summary>${m.id} · ${m.q}</summary><p>${solution(m)}</p>${m.x||''}</details>`).join('')}`
+if(won)$('continue').onclick=continuePatrol;
+$('again').onclick=start;$('change').onclick=lobby;window.scrollTo(0,0)
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){pick(+b.dataset.pick);b.blur()}})
+document.addEventListener('keydown',e=>{
+if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&$('device')){$('device').open?$('close').click():$('stat').click();return}
+if($('device')?.open||locked||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+if(/^[1-6]$/.test(e.key))pick(+e.key-1)
+if(e.key==='Enter'&&!e.target.closest('button,summary,a')){e.preventDefault();fire()}
+})
+$('reset').onclick=lobby
+if(location.search!=='?desk'){$('back').href='Review.html';$('back').textContent='← REVIEW'}
+lobby()
+</script></body></html>
+
+
+
+
+
+

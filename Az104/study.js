@@ -401,12 +401,41 @@ const COURSE_TESTS = [
   {quiz:"6659019", topics:"Blob lifecycle, replication and web app networking", extra:["s28","s48","c51","s33","s23","c85","s17"]}
 ];
 function courseUrl(index){ return "https://www.udemy.com/course/microsoft-azure-administrator-az-104-practice-tests-latest/learn/quiz/" + COURSE_TESTS[index].quiz + "#overview"; }
+function unansweredQuestions(){
+  return EXAM.questions.filter(q => !S.data.q[q.id]);
+}
+
+function unansweredBatch(){
+  const groups = new Map();
+  for (const q of unansweredQuestions()) {
+    const key = q.caseId ? "case:" + q.caseId : q.type === "yn" ? "series:" + q.group : q.id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(q);
+  }
+
+  const items = [];
+  for (const group of shuffle([...groups.values()])) {
+    if (items.length + group.length > 10) continue;
+    if (group[0].type === "yn") group.sort((a,b) => a.gi - b.gi);
+    items.push(...group.map(q => q.id));
+    if (items.length === 10) break;
+  }
+  return items;
+}
+
 function viewPractice(){
+  const remaining = unansweredQuestions().length;
   const weakN = weakPool().length;
   const flagN = S.data.flags.length;
-  return `<div class="page-head"><div><div class="eyebrow">${EXAM.questions.length} reviewed questions</div><h1>Practice</h1><p>Mock exams run like the real thing: timed, no feedback until the end, a Yes/No series you can't go back to, and a case study section.</p></div></div>
+  const mockSeen = previousMockIds();
+  return `<div class="page-head"><div><div class="eyebrow">${EXAM.questions.length} reviewed questions</div><h1>Practice</h1><a class="btn primary" href="patrol.html?desk">Play Fallout V.A.T.S.</a><p>Mock exams are timed. Scores and explanations appear after submission.</p></div></div>
   <div class="grid g2">
-   <div class="card mode"><h3>Mock exam <span class="chip acc">100 min</span></h3><p class="muted" style="margin:0">52 questions from all 5 domains, weighted like the real exam (about 24% identity, 24% compute, 19% storage, 19% networking, 14% monitor &amp; backup) and spread across the official skill bullets. Includes one Yes/No series and one case study.</p><div class="row"><button class="btn primary" data-start="mock">Start mock</button></div></div>
+   <div class="card mode"><h3>Mock exam <span class="chip acc">2 min per question</span></h3><p class="muted" style="margin:0">At least 50 questions per mock. Each question appears once per mock cycle, including skipped questions. Available case studies and Yes/No series stay together. The timer allows two minutes per question. <strong>${EXAM.questions.filter(q=>!mockSeen.has(q.id)).length} questions left this cycle.</strong></p><div class="row"><button class="btn primary" data-start="mock">Start mock</button></div></div>
+   <div class="card mode">
+    <h3>Unanswered Only <span class="chip num">${remaining} of ${EXAM.questions.length} left</span></h3>
+    <p class="muted" style="margin:0">${remaining ? "Practice up to 10 questions with instant feedback. Skipped questions stay eligible. Related case study and Yes/No questions stay together." : "You've answered every question in the bank."}</p>
+    <div><button class="btn primary" data-start="unanswered" ${remaining ? "" : "disabled"}>Start unanswered</button></div>
+   </div>
    <div class="card mode"><h3>Domain drill <span class="chip">instant feedback</span></h3>
     <div class="row"><select id="drillDom" aria-label="Domain"><option value="all">All domains</option>${EXAM.domains.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select>
     <select id="drillTopic" aria-label="Topic"><option value="all">All topics</option>${Object.values(TOPIC).map(t=>`<option value="${t.id}" data-d="${t.d}">${esc(t.title)}</option>`).join("")}</select></div>
@@ -421,7 +450,7 @@ function viewPractice(){
     <div><button class="btn primary" id="startTimed">Start timed practice</button></div></div>
    <div class="card mode"><h3>Course companion</h3><label>Udemy test <select id="courseTest">${COURSE_TESTS.map((test,i)=>`<option value="${i}">Test ${i+1} · ${EXAM.practiceForms[i].length} questions · ${Math.round(EXAM.practiceForms[i].length * 160 / 90)} min · ${esc(test.topics)}</option>`).join("")}</select></label><p class="muted" style="margin:0">Each local form has its own question set. Timed exams reveal explanations after submission.</p><div class="row"><button class="btn primary" id="courseTimed">Start timed exam</button><button class="btn" id="coursePractice">Practice full test</button><button class="btn" id="startCompanion">10-question drill</button><a class="btn" id="courseLink" target="_blank" rel="noopener noreferrer" href="${courseUrl(0)}">Open Udemy test ↗</a></div></div>
    <div class="card mode"><h3>Quick 10</h3><p class="muted" style="margin:0">Ten mixed questions with instant feedback. Good for a coffee break or the exam morning.</p><div><button class="btn" data-start="quick">Start</button></div></div>
-   <div class="card mode"><h3>Case studies <span class="chip num">${EXAM.cases.length}</span></h3><p class="muted" style="margin:0">Scenario tabs + 5–6 questions each, feedback at the end.</p><div class="row">${EXAM.cases.map(c=>`<button class="btn small" data-case="${c.id}">${esc(c.title)}</button>`).join("")}</div></div>
+   <div class="card mode"><h3>Case studies <span class="chip num">${EXAM.cases.length}</span></h3><p class="muted" style="margin:0">Read the company requirements and exhibits, then review your answers after submission.</p><div class="row">${EXAM.cases.map(c=>`<button class="btn small" data-case="${c.id}">${esc(c.title)}</button>`).join("")}</div></div>
    <div class="card mode"><h3>Marked for review <span class="chip num">${flagN}</span></h3><p class="muted" style="margin:0">Questions you flagged during practice.</p><div><button class="btn" data-start="flagged" ${flagN?"":"disabled"}>Start</button></div></div>
   </div>
   <p class="muted" style="font-size:.88rem">Keyboard: <span class="kbd">1</span>–<span class="kbd">5</span> select an option, <span class="kbd">Enter</span> check or next, <span class="kbd">M</span> mark for review.</p>`;
@@ -489,26 +518,71 @@ function startCourseForm(index, timed){
   const minutes = Math.round(items.length * 160 / 90);
   newSession({mode:timed ? "courseTimed" : "coursePractice",title:"Local test " + (index+1) + (timed ? " · timed" : " · practice"),items,sections,instant:!timed,duration:timed ? minutes * 60000 : 0});
 }
+function previousMockIds(){
+  const used = new Set();
+  for (const attempt of S.data.attempts) {
+    if (attempt.mode === "mock" && attempt.ts >= (S.data.mockCycleStart || 0))
+      for (const id of attempt.items || []) used.add(id);
+  }
+  return used;
+}
 function startMode(mode, opt={}){
   const base = EXAM.questions.filter(q => !q.caseId && q.type!=="yn");
   if (mode==="mock"){
-    const TOTAL = 52, sumW = EXAM.domains.reduce((a,d)=>a+d.w,0);
-    const groups = [...new Set(EXAM.questions.filter(q=>q.type==="yn").map(q=>q.group))];
-    const g = groups[Math.floor(Math.random()*groups.length)];
-    const series = EXAM.questions.filter(q=>q.group===g).sort((a,b)=>a.gi-b.gi).map(q=>q.id);
-    const c = EXAM.cases[Math.floor(Math.random()*EXAM.cases.length)];
-    const cq = EXAM.questions.filter(q=>q.caseId===c.id).map(q=>q.id);
-    const fixedByD = {}; series.concat(cq).forEach(id => { const d=Qget(id).d; fixedByD[d]=(fixedByD[d]||0)+1; });
+    if (S.session && !S.session.done) { toast("Finish your current session before starting another."); return; }
+    let seen = previousMockIds();
+    let fresh = EXAM.questions.filter(q => !seen.has(q.id));
+    const carry = new Set();
+    if (fresh.length < 50) {
+      const message = fresh.length
+        ? "Only " + fresh.length + " unused questions remain. Start a new cycle with those questions plus previously used questions?"
+        : "You've used every mock question. Start a new cycle and keep your previous scores?";
+      if (!window.confirm(message)) return;
+      fresh.forEach(q=>carry.add(q.id));
+      S.data.mockCycleStart = Date.now();
+      seen = new Set();
+      fresh = EXAM.questions;
+    }
+    const examsLeft = Math.floor(fresh.length / 50);
+    const TOTAL = Math.floor(fresh.length / examsLeft);
+    const sumW = EXAM.domains.reduce((sum,d)=>sum+d.w,0);
+    const units = new Map();
+    for (const q of fresh) {
+      if (!q.caseId && q.type!=="yn") continue;
+      const key = q.caseId || q.group;
+      if (!units.has(key)) units.set(key, []);
+      units.get(key).push(q);
+    }
+    const sections = [], grouped = [];
+    for (const kind of ["series","case"]) {
+      const series = kind==="series";
+      const candidates = shuffle([...units.values()].filter(rows=>series ? rows[0].type === "yn" : Boolean(rows[0].caseId)));
+      const preferred = candidates.filter(rows=>rows.some(q=>carry.has(q.id)));
+      const selected = carry.size ? preferred : candidates.slice(0,Math.ceil(candidates.length/examsLeft));
+      for (const rows of selected) {
+        if (series) rows.sort((a,b)=>a.gi-b.gi);
+        const ids = rows.filter(q=>!carry.size || carry.has(q.id)).map(q=>q.id);
+        const title = series ? "Yes/No series" : EXAM.cases.find(c=>c.id===rows[0].caseId).title;
+        sections.push({name:title, ids, noBack:series});
+        grouped.push(...ids);
+      }
+    }
+    const reserved = base.filter(q=>carry.has(q.id)).map(q=>q.id);
+    const fixedByD = {};
+    for (const id of [...grouped,...reserved]) {
+      const d = Qget(id).d;
+      fixedByD[d] = (fixedByD[d] || 0)+1;
+    }
     const quotas = Object.fromEntries(EXAM.domains.map(d => [d.id, fixedByD[d.id] || 0]));
-    for (let i = series.length + cq.length; i < TOTAL; i++) {
+    for (let i = grouped.length + reserved.length; i < TOTAL; i++) {
       const deficit = d => TOTAL * d.w / sumW - quotas[d.id];
       const next = EXAM.domains.reduce((a,b) => deficit(a) >= deficit(b) ? a : b);
       quotas[next.id]++;
     }
-    const used = new Set(); let items = [];
+    const used = new Set(reserved); let items = reserved.slice();
     EXAM.domains.forEach(d => {
       const need = quotas[d.id] - (fixedByD[d.id] || 0);
-      const pool = base.filter(q=>q.d===d.id);
+      const pool = base.filter(q=>q.d===d.id && !seen.has(q.id));
       const ranks = new Map(pool.map(q => [q.id, (S.data.q[q.id] ? 1 : 0) + Math.random()*0.5 - (q.ex ? 0.35 : 0)]));   // unseen first, exhibit-style favoured
       const byB = EXAM.outline.filter(o=>o.d===d.id).flatMap(o=>o.bullets.map(b=>b.id))
         .map(b => pool.filter(q=>bulletsOf(q).includes(b)).sort((x,y)=>ranks.get(x.id)-ranks.get(y.id)));
@@ -522,17 +596,38 @@ function startMode(mode, opt={}){
         if (!progress) break;
       }
     });
-    items = shuffle(items);
-    const all = items.concat(series, cq);
-    newSession({mode, title:"Mock exam", items:all, duration:100*60*1000,
-      sections:[{name:"Section 1 of 3: standalone questions", start:0, end:items.length, noBack:false},
-                {name:"Section 2 of 3: Yes/No series", start:items.length, end:items.length+series.length, noBack:true},
-                {name:`Section 3 of 3: case study (${c.title})`, start:items.length+series.length, end:all.length, noBack:false}]});
+    const remaining = shuffle(base.filter(q=>!seen.has(q.id) && !used.has(q.id)));
+    items.push(...remaining.slice(0,TOTAL-grouped.length-items.length).map(q=>q.id));
+    // Imported histories can leave mostly case questions. Keep the next group together.
+    if (items.length + grouped.length < TOTAL) {
+      const selected = new Set(grouped);
+      for (const rows of units.values()) {
+        if (rows.some(q=>selected.has(q.id))) continue;
+        const series = rows[0].type==="yn";
+        if (series) rows.sort((a,b)=>a.gi-b.gi);
+        const ids = rows.map(q=>q.id);
+        const name = series ? "Yes/No series" : EXAM.cases.find(c=>c.id===rows[0].caseId).title;
+        sections.push({name,ids,noBack:series});
+        grouped.push(...ids);
+        if (items.length+grouped.length>=TOTAL) break;
+      }
+      items = items.slice(0,Math.max(reserved.length,TOTAL-grouped.length));
+    }
+    const all = [], ranges = [];
+    if (items.length) sections.unshift({name:"Standalone questions", ids:shuffle(items), noBack:false});
+    for (const {name,ids,noBack} of sections) {
+      const start = all.length;
+      all.push(...ids);
+      ranges.push({name,start,end:all.length,noBack});
+    }
+    newSession({mode, title:"Mock exam", items:all, duration:all.length*2*60000, sections:ranges});
    } else if (mode==="timed"){
     const minutes = {10:18, 30:54, 90:160}[opt.n];
     if (!minutes) return;
     const items = shuffle(base).slice(0, opt.n).map(q => q.id);
     newSession({mode, title:"Timed practice · " + items.length, items, duration:minutes * 60000});
+  } else if (mode==="unanswered"){
+    newSession({mode, title:"Unanswered Only", items:unansweredBatch(), instant:true});
   } else if (mode==="quick"){
     newSession({mode, title:"Quick 10", items:shuffle(base).sort((a,b) => Number(!!S.data.q[a.id])-Number(!!S.data.q[b.id])).slice(0,10).map(q=>q.id), instant:true});
   } else if (mode==="weak"){
@@ -711,6 +806,10 @@ function leaveSection(){
 }
 function finish(){
   const s = S.session; if (!s || s.done) return; stopTimer();
+  saveAttempt(s,Date.now());
+  s.done = true; s.filter = s.instant ? "all" : "wrong"; render(); window.scrollTo(0,0);
+}
+function saveAttempt(s,ts){
   const res = {byD:{}, total:0, got:0};
   s.items.forEach(id => {
     const q = Qget(id);
@@ -720,6 +819,7 @@ function finish(){
     res.total += possible;
     res.got += earned;
     const b = res.byD[q.d] || (res.byD[q.d]=[0,0]); b[0]+=earned; b[1]+=possible;
+    if (s.mode==="patrol" && s.checked[id]) return;
     if (!s.instant && answered(q, s.answers[id])) recordAnswer(q, sc);
     else if (!s.checked[id] && answered(q, s.answers[id])) recordAnswer(q, sc);
   });
@@ -731,10 +831,9 @@ function finish(){
     weighted += domain.w * points[0] / points[1];
     weights += domain.w;
   }
-  s.result = { pct: Math.round(p*100), score: Math.round(100*weighted/weights), byD: res.byD, got: Math.round(res.got*10)/10, total: res.total, secs: Math.round(Math.min(Date.now()-s.startTs, s.duration || Infinity)/1000) };
-  S.data.attempts.push({items:s.items, answers:s.answers, marked:s.marked, result:s.result, ts:Date.now(), mode:s.mode, title:s.title, n:s.items.length, pct:s.result.pct, score:s.result.score, byD:Object.fromEntries(Object.entries(res.byD).map(([k,v])=>[k,[Math.round(v[0]*10)/10,v[1]]])), secs:s.result.secs});
+  s.result = { pct: Math.round(p*100), score: Math.round(100*weighted/weights), byD: res.byD, got: Math.round(res.got*10)/10, total: res.total, secs: s.mode==="patrol" ? s.secs : Math.round(Math.min(Date.now()-s.startTs, s.duration || Infinity)/1000) };
+  S.data.attempts.push({items:s.items, answers:s.answers, marked:s.marked, result:s.result, ts, mode:s.mode, title:s.title, n:s.items.length, pct:s.result.pct, score:s.result.score, byD:Object.fromEntries(Object.entries(res.byD).map(([k,v])=>[k,[Math.round(v[0]*10)/10,v[1]]])), secs:s.result.secs});
   
-  s.done = true; s.filter = s.instant ? "all" : "wrong"; render(); window.scrollTo(0,0);
 }
 
 // ---------- timer ----------
@@ -772,12 +871,13 @@ function caseReview(caseId){
 function viewResults(){
   const s = S.session; const R = s.result;
   const pass = R.score >= PRACTICE_TARGET;
+  const remaining = s.mode === "unanswered" ? unansweredQuestions().length : 0;
   const list = s.items.map((id,i)=>({i, q:Qget(id), r:s.answers[id]})).map(x=>({...x, sc:scoreQ(x.q,x.r)}));
   const f = s.filter || "all";
   const shown = list.filter(x => f==="all" || (f==="wrong" && x.sc<1) || (f==="marked" && s.marked[x.q.id]));
   const nWrong = list.filter(x=>x.sc<1).length;
   const mm = Math.floor(R.secs/60);
-  return `<div class="page-head"><div><div class="eyebrow">${esc(s.title)} · ${mm} min</div><h1>Results</h1></div><div class="row"><button class="btn" data-act="close">Back to practice</button>${s.mode==="mock"?`<button class="btn primary" data-start="mock">New mock</button>`:""}</div></div>
+  return `<div class="page-head"><div><div class="eyebrow">${esc(s.title)} · ${mm} min</div><h1>Results</h1></div><div class="row"><button class="btn" data-act="close">Back to practice</button>${remaining ? `<button class="btn primary" data-start="unanswered">Next batch · ${remaining} left</button>` : ""}${s.mode==="mock"?`<button class="btn primary" data-start="mock">New mock</button>`:""}</div></div>
   <div class="card result-hero">${ringSVG(R.score)}
    <div class="stack"><h2 class="${pass?"pass":"fail"}">${pass?"Study target reached":"Below the study target"}</h2>
     <p style="margin:0">${R.got} of ${R.total} component points (${R.pct}%). Your domain-weighted score is ${R.score}%. The practice target is ${PRACTICE_TARGET}%.</p>
@@ -791,9 +891,101 @@ function viewResults(){
     ${renderInput(q, r, true, s)}${feedbackHTML(q, r)}</div>`).join("") : `<div class="empty">Nothing to show for this filter.</div>`}`;
 }
 
+// A patrol can be reviewed before it is finished. Only new answers update stats.
+function collectPatrols(){
+ let keys
+ try{keys=Object.keys(localStorage).filter(k=>k.startsWith('az104.patrol.')).sort()}catch{return false}
+ const consumed=[]
+ for(const key of keys){
+  const row=lsGet(key)
+  if(!row||key!=='az104.patrol.'+row.ts||!Number.isSafeInteger(row.ts)||typeof row.title!=='string'||!row.answers||!Number.isFinite(row.secs))continue
+  const items=Object.keys(row.answers)
+  if(!items.length||items.length>10)continue
+  const old=S.data.attempts.find(a=>a.ts===row.ts)
+  if(old && old.mode!=='patrol')continue
+  try{
+   validateAttempt({...row,items,mode:'patrol',marked:{},result:{score:0,pct:0,secs:row.secs,got:0,total:0,byD:{}}})
+  }catch{continue}
+  if(old&&old.items.some(id=>!items.includes(id)))continue
+  if(old)S.data.attempts.splice(S.data.attempts.indexOf(old),1)
+  const title=row.title+(items.length<10?' · Partial':'')
+  saveAttempt({mode:'patrol',title,items,answers:row.answers,marked:{},checked:Object.fromEntries((old?.items||[]).map(id=>[id,true])),secs:row.secs},row.ts)
+  consumed.push(key)
+ }
+ if(!consumed.length)return false
+ S.data.attempts.sort((a,b)=>a.ts-b.ts)
+ save()
+ if(storageAvailable)for(const key of consumed)localStorage.removeItem(key)
+ return true
+}
+window.addEventListener('pageshow',e=>{if(e.persisted&&collectPatrols())render()})
+window.addEventListener('focus',()=>{if(collectPatrols()&&route()==='progress')render()})
+collectPatrols()
 // ---------- PROGRESS ----------
+function exportTests(){
+  const chosen = $("#transferAttempt").value;
+  const attempts = S.data.attempts.filter(a => !chosen || String(a.ts) === chosen);
+  const file = new Blob([JSON.stringify({format:"az104-tests-v1", attempts})], {type:"application/json"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "az104-tests-" + iso(new Date()) + ".json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href), 10000);
+}
+function validateAttempt(a){
+  const number = n => Number.isFinite(n) && n >= 0;
+  const validIndex = (i, options) => Number.isInteger(i) && i>=0 && i<options.length;
+  const validAnswer = (q,r) => {
+    if (r == null) return true;
+    if (q.type==="m") return Array.isArray(r) && r.every(i=>validIndex(i,q.o));
+    if (q.type==="h") return Array.isArray(r) && r.length<=q.parts.length && r.every((v,i)=>v==null || v===-1 || validIndex(v,q.parts[i].o));
+    if (q.type==="o") return Array.isArray(r) && r.every(x=>q.items.concat(q.pool||[]).includes(x));
+    return validIndex(r,q.o);
+  };
+  if (!a || !Number.isSafeInteger(a.ts) || typeof a.title!=="string" || typeof a.mode!=="string" ||
+      !Array.isArray(a.items) || !a.items.length || !a.answers || !a.marked ||
+      !a.items.every(id=>typeof id==="string" && Object.hasOwn(S.qmap,id) && validAnswer(Qget(id),a.answers[id]))) throw Error();
+  const r = a.result;
+  if (!r || ![r.score,r.pct,r.secs,r.got,r.total].every(number) || !r.byD ||
+      !Object.entries(r.byD).every(([k,v])=>Object.hasOwn(DOM,k) && Array.isArray(v) && v.length===2 && v.every(number))) throw Error();
+  return {ts:a.ts, title:a.title, mode:a.mode, items:a.items, n:a.items.length,
+    answers:Object.fromEntries(a.items.filter(id=>a.answers[id]!=null).map(id=>[id,a.answers[id]])),
+    marked:Object.fromEntries(a.items.filter(id=>a.marked[id]).map(id=>[id,true])),
+    result:r, score:r.score, pct:r.pct, byD:r.byD, secs:r.secs};
+}
+async function importTests(file){
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.format!=="az104-tests-v1" || !Array.isArray(data.attempts)) throw Error();
+    const incoming = data.attempts.map(validateAttempt);
+    const known = new Set(S.data.attempts.map(a=>a.ts));
+    const attempts = S.data.attempts.slice(), stats = {...S.data.q};
+    for (const a of incoming) {
+      if (known.has(a.ts)) continue;
+      known.add(a.ts);
+      attempts.push(a);
+      for (const id of a.items) {
+        const q = Qget(id), answer = a.answers[id];
+        if (!answered(q,answer)) continue;
+        const stat = (stats[id] || [0,0,0,0]).slice();
+        const score = scoreQ(q,answer);
+        stat[score===1 ? 0 : 1]++;
+        if (a.ts>=stat[2]) {stat[2]=a.ts; stat[3]=score;}
+        stats[id]=stat;
+      }
+    }
+    const count = attempts.length-S.data.attempts.length;
+    if (!count) {toast("No new completed tests to import."); return;}
+    const merged = {...S.data, attempts:attempts.sort((a,b)=>a.ts-b.ts), q:stats, updatedAt:Date.now()};
+    localStorage.setItem(LS_KEY,JSON.stringify({...merged, session:S.session}));
+    S.data=merged;
+    render();
+    toast("Imported " + count + (count===1?" completed test.":" completed tests."));
+  } catch { toast("Import failed. Check the file, question bank version, and available browser storage."); }
+}
 function viewProgress(){
   const ts = topicStats(); const ds = domainStats();
+  collectPatrols();
   const att = S.data.attempts.slice().reverse();
   const seen = Object.keys(S.data.q).length;
   return `<div class="page-head"><div><div class="eyebrow">${seen} questions answered</div><h1>Progress</h1></div></div>
@@ -801,7 +993,8 @@ function viewProgress(){
    <div class="card stack"><h3>By domain</h3>${EXAM.domains.map(d=>{ const s=ds[d.id]; const p=s.seen?pct(s.right,s.seen):0; return `<div class="dom-row"><div class="stack" style="gap:4px"><div class="lbl"><span>${esc(d.name)}</span><span class="muted num">${s.seen}/${s.total} seen</span></div><div class="meter ${!s.seen?"":p>=80?"good":p>=65?"warn":"bad"}"><i style="width:${p}%"></i></div></div><div class="pct num">${s.seen?p+"%":"—"}</div></div>`; }).join("")}</div>
    <div class="card stack"><h3>By topic</h3>${Object.values(TOPIC).map(t=>{ const s=ts[t.id]; const p=s.seen?pct(s.right,s.seen):0; return `<div class="dom-row"><div class="stack" style="gap:4px"><div class="lbl"><button class="btn ghost small" style="padding:0;text-align:left" data-topic="${t.id}">${esc(t.title.split(":")[0])}</button><span class="muted num">${s.seen}/${s.total}</span></div><div class="meter ${!s.seen?"":p>=80?"good":p>=65?"warn":"bad"}"><i style="width:${p}%"></i></div></div><div class="pct num">${s.seen?p+"%":"—"}</div></div>`; }).join("")}</div>
   </div>
-  <div class="stack"><h2>Attempts</h2>${att.length ? `<div class="tbl-wrap"><table class="t"><thead><tr><th>When</th><th>Mode</th><th>Questions</th><th>Score</th><th>Time</th></tr></thead><tbody>${att.map(a=>`<tr><td class="num">${new Date(a.ts).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td><button class="btn small" data-history="${a.ts}">${esc(a.title || a.mode)}</button></td><td class="num">${a.n}</td><td class="num ${a.score>=PRACTICE_TARGET?"pass":"fail"}">${a.score}% weighted · ${a.pct}% raw</td><td class="num">${Math.round((a.secs||0)/60)} min</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No attempts yet. Try a Quick 10.</div>`}</div>
+  <div class="card stack"><h3>Transfer completed tests</h3><p>Choose one attempt or all attempts to take your answers and scores to another browser. Import merges completed tests into this browser.</p><div class="row"><select id="transferAttempt" aria-label="Tests to export"><option value="">All completed tests</option>${att.map(a=>`<option value="${a.ts}">${esc(a.title || a.mode)} · ${new Date(a.ts).toLocaleString()}</option>`).join("")}</select><button class="btn" id="exportTests" ${att.length?"":"disabled"}>Export tests</button><button class="btn" id="importTests">Import tests</button><input id="testsFile" type="file" accept=".json,application/json" hidden></div></div>
+  <div class="stack"><h2>Attempts</h2>${att.some(a=>a.mode==='patrol')?'<p class="muted">Open a Vault 104 patrol to review missed questions. Study scores use your answers and exclude Stimpak bonuses.</p>':''}${att.length ? `<div class="tbl-wrap"><table class="t"><thead><tr><th>When</th><th>Mode</th><th>Questions</th><th>Score</th><th>Time</th></tr></thead><tbody>${att.map(a=>`<tr><td class="num">${new Date(a.ts).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td><button class="btn small" data-history="${a.ts}">${esc(a.title || a.mode)}</button>${a.mode==='patrol'?' · '+a.items.filter(id=>scoreQ(Qget(id),a.answers[id])<1).length+' missed':''}</td><td class="num">${a.n}</td><td class="num ${a.score>=PRACTICE_TARGET?"pass":"fail"}">${a.score}% weighted · ${a.pct}% raw</td><td class="num">${Math.round((a.secs||0)/60)} min</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No attempts yet. Try a Quick 10.</div>`}</div>
   <div class="card stack"><h3>Reset</h3><p class="muted" style="margin:0">Clears answers, attempts, plan checkmarks, and marked questions.</p>
    ${S.confirmReset ? `<div class="confirm"><span>Delete all progress for AZ-104?</span><button class="btn small primary" data-act="reset-yes">Delete progress</button><button class="btn small" data-act="reset-no">Cancel</button></div>` : `<div><button class="btn" data-act="reset">Reset progress</button></div>`}</div>`;
 }
@@ -811,6 +1004,8 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button, a, input[type=checkbox], input[type=radio]"); if (!t) return;
   if (finishIfExpired()) return;
   const d = t.dataset;
+  if (t.id==="exportTests"){ exportTests(); return; }
+  if (t.id==="importTests"){ $("#testsFile").click(); return; }
   if (d.single){ newSession({mode:"drill", title:"Question " + d.single, items:[d.single], instant:true}); return; }
   if (d.start){ e.preventDefault(); startMode(d.start); return; }
   if (d.case){ startMode("case", {caseId:d.case}); return; }
@@ -887,6 +1082,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   if (finishIfExpired()) return;
   const t = e.target;
+  if (t.id==="testsFile" && t.files[0]){ importTests(t.files[0]); t.value=""; return; }
   if (t.id==="courseTest"){ $("#courseLink").href=courseUrl(Number(t.value)); return; }
   if (t.id==="bankDomain"){ filterBank(); return; }
   if (t.id==="examDate" && t.value){ S.data.planStart=iso(todayISO()); S.data.examDate = t.value; save(); render(); return; }
