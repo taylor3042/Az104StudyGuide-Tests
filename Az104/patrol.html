@@ -77,8 +77,8 @@ h1{color:#e9e3bd;text-shadow:0 4px #625d40;letter-spacing:.01em}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important}}
 
 .reel{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#050a06;z-index:3}
-.live{position:absolute;left:20%;width:46%;top:66%;background:#101b10;color:#63ff57;text-shadow:0 0 4px #35f248;font:bold 2.55cqw/1.9 Consolas;text-align:center;z-index:4;border-radius:5px}
-.livebar{position:absolute;bottom:1%;left:24%;width:54%;font:bold 2.5cqw/1.8 Consolas;background:#081708;color:var(--lime);text-align:center;z-index:4}
+.live{position:absolute;left:20%;width:42%;top:65.4%;background:#101810;color:#63ff57;text-shadow:0 0 4px #35f248;font:bold 2.55cqw/1.9 Consolas;text-align:center;z-index:4;border-radius:5px}
+.livebar{position:absolute;bottom:3.6%;left:24%;width:54%;font:bold 2.5cqw/1.8 Consolas;background:#081708;color:var(--lime);text-align:center;z-index:4}
 #stim{margin:6px auto;display:block;font-size:13px;padding:7px}
 #device .row{gap:5px}#device button{padding:6px 10px}
 .replay{font-size:12px;padding:7px 9px}
@@ -90,20 +90,73 @@ h1{color:#e9e3bd;text-shadow:0 4px #625d40;letter-spacing:.01em}
 .dispatch{border-left:3px solid var(--gold);padding:14px 18px;background:#1c291f;margin:20px 0}
 .dispatch p{margin:8px 0 0}
 #continue{margin:4px 0 12px}
+.lunch{display:flex;align-items:center;gap:14px;margin:18px 0}
+.lunch strong{color:var(--lime)}
+.lunch span{flex:0 0 108px;height:84px;overflow:hidden;border:1px solid #68846b;border-radius:5px}
+.lunch img{display:block;width:300%;transform:translate(-33%,-12%)}
+.scanner{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.scanner g{opacity:0;transition:opacity .09s}
+.scanner .marked{opacity:.56}
+.scanner .lit{opacity:.86;filter:drop-shadow(0 0 1.4px #40ff20)}
+.choice.hover{background:#26482b;border-color:var(--lime)}
+.screen .pin.hover,.screen .pin.active,.screen .pin.marked{background:#07250685;color:white;text-shadow:0 1px 3px black,0 0 4px black;border-color:#adff76}
+.screen .pin.hover{box-shadow:0 0 10px #83ff60,inset 0 0 8px #83ff60}
+.pin.marked{z-index:2}
+.locks,.locks i{position:absolute;inset:0;pointer-events:none}
+.locks i{inset:calc(-2px - var(--k)*1px) calc(-5px - var(--k)*4px);filter:drop-shadow(0 0 1px black)}
+.locks i:before,.locks i:after{content:"";position:absolute;top:0;bottom:0;width:2px;border:2px solid #ff6342}
+.locks i:before{left:0;border-right:0}.locks i:after{right:0;border-left:0}
+.screen .pin.past{opacity:1;cursor:default;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.scanner g{transition:none}}
+.scrounge{margin:16px auto 0;padding:15px 18px;border:1px solid #657957;background:#102118;border-radius:6px;max-width:680px}
+.scrounge a{color:var(--lime);font-size:15px}
+.scrounge label{display:flex;gap:10px;align-items:center;margin:13px 0 6px;cursor:pointer;font-weight:600}
+.scrounge input{width:20px;height:20px;accent-color:var(--lime);margin:0}
+.scrounge small{color:#efdbac}
+.scrounge:has(:checked){border-color:var(--lime)}
+#cola:not(:disabled){border-color:#f39a79;color:#ffc5a1}
+#device .aid{gap:8px}#device .aid button{flex:auto;padding:11px 8px}
+.livebar{left:18%;width:65%}
+.dose{position:absolute;z-index:4;inset:auto 0 0;height:11.5%;display:flex;align-items:center;justify-content:space-between;padding:0 4%;background:#081708;color:var(--lime);border-top:1px solid #52804e;font:bold 3cqw Consolas,monospace}
+.dose b{color:#ffe4ac}
+.attributes{position:absolute;left:20.1%;top:24.6%;width:20.6%;height:33%;z-index:5;transform:rotate(-1deg)}
+#device .attributes button,.attributes span{display:flex;align-items:center;justify-content:space-between;width:100%;height:14.28%;padding:0 .6cqw;border:none;border-radius:0;color:#43e63e;background:#101810;font:bold 1.85cqw/1 Consolas,monospace}
+#device .attributes button[aria-pressed=true],.attributes span[aria-pressed=true]{background:#37fa29;color:#0c2409}
+#device .attributes button:hover,#device .attributes button:focus-visible{outline:1px solid var(--lime);outline-offset:-1px}
+#device .aid button[aria-pressed=true]{border-color:var(--lime);background:#25442c}
+.screen .pin.hover{background:#afff83;color:#081508;text-shadow:none}
+.screen:has(.scanner image) .pin{width:6.1cqw;height:5cqw;min-width:19px;min-height:16px;font-size:clamp(12px,3cqw,20px)}
+.scanner .lit:has(image){opacity:1}
+.choice.hover,.choice.hover b{background:#afff83;color:#091c10}
+.studyRow{padding:5px 0 12px;border-bottom:1px solid #425740}
+.studyRow summary{cursor:pointer;line-height:1.5}
+.studyRow label:has(:checked){color:var(--lime)}
+#xpAward{position:fixed;top:12%;left:5%;width:min(310px,74vw);padding:12px 16px;background:#011807e8;color:#77ff56;z-index:50;font:bold 20px Consolas,monospace;text-shadow:0 0 8px #52fc48;pointer-events:none}
+#xpAward div,.xpTrack{border:1px solid var(--lime);margin-top:8px;height:8px}
+#xpAward i,.xpTrack i{display:block;background:var(--lime);height:100%;box-shadow:0 0 6px #54fb54}
+.xpTrack{height:4px;opacity:.8}
+.food{position:absolute;inset:0;z-index:5;pointer-events:none;color:#61ff48;font:bold 2.1cqw/1.25 Consolas,monospace;text-shadow:0 0 4px #36a23a}
+.food>*{position:absolute}
+.food b{left:20%;top:26%;background:#68ef48;color:#112409;width:26%;padding:.5%}
+.food span{left:21%;top:34%}
+.food strong{left:48%;top:55%}
+.food footer{left:21%;top:69%;width:40%;text-align:center}
+.food em{bottom:2%;text-align:center;width:100%;left:0}
+
 </style></head><body><main>
 <nav><a href="index.html#practice" id="back">← STUDY DESK</a><span>AZ-104 // FALLOUT // V.A.T.S.</span><button id="reset">New patrol</button></nav>
 <div class="grid"><aside id="scene"></aside><article id="panel"></article></div>
 </main><script src="bank.js"></script><script>
 const $=id=>document.getElementById(id), scene=$('scene'),panel=$('panel')
 const roster=[
-[8,'Deathclaw','Head|R. arm|L. arm|Torso|R. leg|L. leg',53,31,37,69,82,67,58,51,53,78,65,85],
+[19,'Deathclaw','Head|R. arm|L. arm|Torso|R. leg|L. leg',53,31,37,69,82,67,58,51,53,78,65,85],
 [22,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",46,25,38,43,58,39,49,49,43,68,54,72],
 [21,'Super Mutant Skirmisher','Head|R. arm|L. arm|Torso|R. leg|L. leg',50,46,40,54,56,58,52,70,47,87,58,87],
-[5,'Raider','Head|R. arm|L. arm|Torso|R. leg|L. leg',41,19,35,35,53,40,44,44,37,66,49,72],
-[6,'Radscorpion','Stinger|R. claw|L. claw|Body|R. leg|L. leg',66,31,34,42,59,54,46,62,31,68,65,67],
-[9,'Armored soldier','Head|R. arm|L. arm|Torso|R. leg|L. leg',50,10,40,33,59,31,50,30,45,63,56,55],
+[86,"Protectron Basilisk","Head|R. arm|L. arm|Torso|R. leg|L. leg",54,19,45,41,61,44,53,37,45,65,56,68],
+[18,'Radscorpion','Stinger|R. claw|L. claw|Body|R. leg|L. leg',66,31,34,42,59,54,46,62,31,68,65,67],
+[87,"Machinegun Turret Mk I","Body|R. motor|L. motor|Barrel|Support|Base",51.5,34.8,43.2,46.7,60,46.7,51.5,46.7,51.5,59.3,51.5,72.6],
 [23,"Gunner Mr. Gutsy","Optic|R. arm|L. arm|Body|Thruster|Sensor",50,23,40,50,60,50,50,40,50,62,61,24],
-[11,'Machine gun turret','Sensor|R. gun|L. gun|Base|R. strut|L. strut',51,16,46,36,62,31,51,55,41,71,59,71],
+[89,"Machinegun Turret Mk III","Body|R. motor|L. motor|Barrel|Support|Base",51.7,32.5,43.3,44.4,60.2,44.4,51.7,44.4,51.7,57,51.7,70.4],
 [16,'Rabid Mole Rat','Head|Foreleg|Tail|Torso|Back|Hind leg',40,34,38,51,65,61,47,46,54,39,54,59],
 [17,'Behemoth','Head|R. arm|L. arm|Torso|R. leg|L. leg',47,16,36,27,65,28,47,42,41,61,53,57],
 [20,'Albino Mongrel','Head|Foreleg|Hind leg|Torso|Back|Paw',69,43,62,55,42,51,53,45,59,37,71,64],
@@ -151,25 +204,219 @@ const roster=[
 [66,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",50,20,40,34,61,39,51,44,46,61,56,66],
 [67,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",51,21,42,38,60,39,51,41,43,64,53,65],
 [68,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",51,22,41,32,61,38,51,43,44,62,55,65],
-[69,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",53,33,43,43,63,48,53,51,44,66,56,70]
+[69,"Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",53,33,43,43,63,48,53,51,44,66,56,70],
+[70,"Assaultron Demon","Head|R. arm|L. arm|Torso|R. leg|L. leg",50,18,40,29,60,30,50,37,45,58,55,64],
+[71,"Mr. Handy Dominator","Optic|R. arm|L. arm|Body|Saw|Claw",54,18,44,48,61,48,52,33,39,73,64,73],
+[72,"Rust Devil","Head|R. arm|L. arm|Torso|R. leg|L. leg",53,22,41,33,60,41,50,49,43,64,55,65],
+[73,"Rust Devil","Head|R. arm|L. arm|Torso|R. leg|L. leg",49,20,40,36,60,35,50,39,44,64,55,64],
+[74,"Legendary Rust Devil","Head|R. arm|L. arm|Torso|R. leg|L. leg",50,21,40,34,61,33,51,41,46,58,55,68],
+[75,"Behemoth · Day","Head|R. arm|L. arm|Torso|R. leg|L. leg",42,25,33,42,59,40,49,43,44,61,55,61],
+[76,"Behemoth · Night","Head|R. arm|L. arm|Torso|R. leg|L. leg",48,18,41,34,61,24,52,45,44,61,56,63],
+[77,'Feral Ghoul Stalker','Head|R. arm|L. arm|Torso|R. leg|L. leg',51,21,44,36,57,39,52,43,48,61,55,66],
+[78,'Feral Ghoul','Head|R. arm|L. arm|Torso|R. leg|L. leg',50,21,44,40,60,35,51,41,47,66,55,64],
+[79,'Legendary Feral Ghoul Reaver','Head|R. arm|L. arm|Torso|R. leg|L. leg',50,19,41,37,58,30,52,42,49,61,55,67],
+[80,'Vault Resident','Head|R. arm|L. arm|Torso|R. leg|L. leg',56,21,64,27,61,39,51,38,47,69,55,59],
+[81,'Vault Security','Helmet|R. arm|L. arm|Chest|R. leg|L. leg',49,20,42,33,57,38,49,40,44,59,52,64],
+[82,'Officer Edwards','Helmet|R. arm|L. arm|Chest|R. leg|L. leg',51,22,44,33,58,39,51,40,46,62,54,64],
+[83,'Vault 81 Resident','Reply|Reply|Reply|Reply|Reply|Reply'],
+[84,'Bloodbug · Lakeside','Head|R. wing|L. wing|Torso|Forelegs|Hind legs',37,50,39,31,49,31,46,52,41,66,57,67],
+[85,'Bloodbug · Road','Head|R. wing|L. wing|Blood sac|R. legs|L. legs',49,23,40,34,58,34,49,44,43,61,55,61],
+[88,"Machinegun Turret Mk I","Body|R. motor|L. motor|Barrel|Support|Base",50.2,34.8,41.9,46.7,58.7,46.7,50.2,46.7,50.2,59.3,50.2,72.6],
+[90,"Rust Devil","Head|R. arm|L. arm|Torso|R. leg|L. leg",49.4,20.5,42.1,33.6,57.6,32.8,49.9,35,45.9,61.8,54.2,61.3],
+[91,"Rust Devil","Head|R. arm|L. arm|Torso|R. leg|L. leg",49.9,16.2,40.6,30.5,55.4,33.6,48,33.6,44.8,65.8,52.5,63.5],
+[92,"Mr. Handy Wrecker","Eye|R. arm|L. arm|Torso|Mid arm|Thruster",46.2,35.9,39,49,59.2,44,46.6,23.9,47.8,62,51,50.5],
+[93,"Protectron Devil","Head|R. arm|L. arm|Torso|R. leg|L. leg",51.7,19.9,43.3,42.7,59.1,44.2,51.4,36.8,46.1,66.1,54.6,66.4],
+[94,"Assaultron Hag","Head|R. arm|L. arm|Torso|R. leg|L. leg",51.5,21.4,44.2,29.6,60.5,35.6,51.5,36.2,45.1,63.8,54.9,61.5],
+[95,"Vicious Wolf","Head|Foreleg|Hind leg|Torso|Back|Tail",32.9,45,40.6,61,55.5,53.8,45.9,51.3,49.9,37.6,61.3,45],
+[96,"Super Mutant Brute","Head|R. arm|L. arm|Torso|R. leg|L. leg",50.4,16.5,43.7,26.8,56.5,25.9,50.2,32.2,45.9,59.5,55.8,61.3],
+[97,"Super Mutant Suicider","Head|Bomb arm|L. arm|Torso|R. leg|L. leg",51,18.5,40.8,33.3,60.3,33.9,50.6,31.9,45.9,59.3,55.5,59.8],
+[98,"Super Mutant Enforcer","Head|R. arm|L. arm|Torso|R. leg|L. leg",51.8,17.7,44.6,26.8,58.9,25.4,52,35,47.5,61,56.5,61.8],
+[99,"Legendary Super Mutant Warlord","Head|R. arm|L. arm|Torso|R. leg|L. leg",47.7,18.2,43.8,31.9,54.9,24.2,50.9,37.3,46.1,62.4,55.4,64.1],
+[100,"Ruthless Trapper","Head|R. arm|L. arm|Torso|R. leg|L. leg",49.3,21.9,44.2,33,55.8,45,51.2,34.5,45.3,63,53.4,63.2],
+[101,"Grim Trapper","Head|R. arm|L. arm|Torso|R. leg|L. leg",49.6,19.7,42.5,30.8,56,33.3,49.6,35.6,43.3,57.5,53,61.3],
+[102,"Grim Trapper","Head|R. arm|L. arm|Torso|R. leg|L. leg",46.7,26.8,39.5,39.6,55.4,44.7,47.7,43.6,43.3,61.8,54.1,72.9],
+[103,"Softshell Mirelurk","Face|R. claw|L. claw|Shell|R. legs|L. legs",50.7,49.6,38.2,62.4,61.8,60.4,50.1,37,47.2,68.9,54.9,69.2],
+[104,"Mirelurk King","Head|R. arm|L. arm|Torso|R. leg|L. leg",50.2,29.9,41.3,40.2,58.7,39.3,50.1,42.7,44.5,55.6,54.6,54.4],
+[105,"Mirelurk Hunter","Head|R. claw|L. claw|Shell|R. legs|L. legs",51,44.7,40.9,62.4,61.3,56.7,49.8,31.6,35.7,50.1,67.2,46.4],
+[106,"Stunted Yao Guai","Head|R. foreleg|L. foreleg|Torso|R. paw|L. paw",53.6,52.4,46.9,59.5,59.5,56.4,49.3,39.6,47.8,70.9,58.6,74.9],
+[107,"Withered Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",46.4,23.6,41.1,41.9,57.5,31.1,49.4,44.4,44.3,69.8,52.3,60.1],
+[108,"Feral Ghoul Reaver","Head|R. arm|L. arm|Torso|R. leg|L. leg",52.8,22.2,42.9,37.6,60.5,41.3,51.4,39.9,47.5,61,55.2,65],
+[109,"Withered Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",47.8,19.4,43,30.5,58.4,36.8,50.6,38.5,46.7,62.7,55.8,64.1],
+[110,"Withered Feral Ghoul","Head|R. arm|L. arm|Torso|R. leg|L. leg",50.1,20.2,41.4,39.3,56.8,39.6,49.9,42.5,43.8,62.1,52.2,67],
+[111,"Super Mutant Warlord","Head|R. arm|L. arm|Torso|R. leg|L. leg",56,16.2,42.1,30.5,57.9,28.5,50.6,33.9,46.2,57.8,55,62.7],
+[112,"Charred Feral Ghoul","Head|R. arm|Shoulder|Torso|R. leg|L. leg",54.2,25.4,44.8,34.2,61.4,32.5,52.6,39.9,49,61.5,57.1,66.1],
+[113,"Charred Feral Ghoul","Head|R. arm|Shoulder|Torso|R. leg|L. leg",53.8,21.4,45.1,33.6,60.9,30.8,51.7,37.9,46.7,62.1,55.5,66.1],
+[114,"Grim Trapper","Head|L. arm|R. arm|Torso|R. leg|L. leg",40,29.6,35,49.3,47.5,55.6,45.3,40.2,58.7,51.9,55.2,68.9],
+[115,"Stalking Trapper","Head|R. arm|L. arm|Torso|R. leg|L. leg",51.2,19.9,44.8,32.2,58.7,41.6,53.1,34.8,46.9,58.7,55.2,60.7],
+[116,"Glowing Angler","Head|R. arm|L. arm|Torso|R. leg|L. leg",50.7,47.6,37.3,50.7,61.6,53.6,50.2,29.6,41.3,67,57.5,68.1],
+[117,"Albino Deathclaw","Head|R. arm|L. arm|Torso|R. leg|L. leg",39.6,14.4,33.1,37,52.1,26.3,41.7,34.8,35.2,58.9,48.8,61.1],
+[118,"Stingwing","Head|Wing|Legs|Thorax|Abdomen|Stinger",29.8,50,34.6,37.4,40.6,60.4,38.3,48.5,48.1,49.6,58.3,50.4],
+[119,"Enclave Soldier","Head|R. arm|L. arm|Torso|R. leg|L. leg",49.4,18.5,40.6,32.2,56.3,31.5,48.8,38.9,44,58.5,55,58.1],
+[120,"Enclave Hellfire Trooper","Head|R. arm|L. arm|Torso|R. leg|L. leg",51.3,18.9,42.9,35.9,58.5,32.6,51,40.7,44,58.9,54.8,62.2],
+[121,"Vertibird","Cockpit|R. engine|L. engine|Fuselage|R. wing|L. wing",50.4,47.4,26.7,33.7,71.3,35.9,50.8,58.9,37.9,43.7,62.5,44.4],
+[122,"Enclave Soldier","Head|R. arm|L. arm|Torso|R. leg|L. leg",49.6,17.8,41.7,28.9,57.5,28.1,49.8,37.8,43.8,59.3,54.2,58.9],
+[123,"Enclave Colonel","Head|R. arm|L. arm|Torso|R. leg|L. leg",49.4,20.4,43.5,31.9,56,34.4,50.4,41.5,45.2,62.6,55,64.4],
+[124,"Legendary Deathskull Radscorpion","Head|R. claw|L. claw|Body|Tail|Stinger",48.8,70.7,37.3,68.5,62.5,66.7,51.3,58.5,40,46.7,43.8,23.7],
+[125,"Legendary Venomous Angler","Head|R. arm|L. arm|Torso|R. leg|L. leg",52.7,50.7,41.5,45.2,62.9,48.9,51.7,36.3,42.3,60.7,59,63.3],
+[126,"Gulper","Head|L. arm|R. arm|Torso|Leg|Tail",68.1,37.8,62.3,47.4,53.8,31.9,54.2,45.2,49.8,64.4,32.1,60.7],
+[127,"Gulper","Head|R. arm|L. arm|Torso|R. leg|L. leg",41.9,45.9,36.7,33.7,53.3,38.1,45,30.4,44.8,59.3,55.8,51.1],
+[128,"Enclave Soldier","Head|R. arm|L. arm|Torso|R. leg|L. leg",50,16.7,42.9,26.3,58.8,26.7,50.4,36.3,43.3,53.7,54.6,55.9]
 ]
-let targets,streak,critical,order
-const talking=()=>[36,46,61].includes(roster[kind]?.[0])
+let targets,streak,critical,order,queued=[],layouts=[]
+// Coordinates in the 240 × 135 reference frame. Each row follows the six
+// original target slots, before the alternate leg/arm order is applied.
+// Humanoids: head, two elbow/hand pairs, hip, two knee/foot pairs, build.
+const poses={
+63:[122,29,104,51,97,69,137,53,131,70,124,66,115,83,119,106,132,88,132,107,9],
+64:[121,30,105,57,103,76,144,46,152,52,123,69,117,85,123,102,130,87,113,104,9],
+65:[121,26,100,50,98,61,137,38,123,42,124,66,118,82,122,112,133,89,130,104,11],
+66:[135,28,143,43,159,40,145,49,155,47,117,65,125,86,111,108,129,84,104,92,8],
+67:[117,30,107,46,116,39,131,54,117,42,120,66,110,79,119,94,123,86,121,105,9],
+68:[123,32,109,45,119,45,131,53,117,46,123,67,111,84,114,99,129,85,132,99,10],
+1:[111,34,100,61,94,83,137,59,140,75,117,71,105,90,103,113,126,91,125,114,8],
+2:[120,64,102,81,96,69,131,80,134,95,123,98,113,109,108,128,134,111,135,128,10],
+3:[99,25,91,43,108,52,114,45,101,48,109,68,95,88,98,116,121,92,131,85,8],
+5:[121,13,97,40,101,56,140,37,144,51,120,52,108,84,105,117,136,77,134,108,14],
+9:[112,23,77,72,91,108,148,37,161,39,109,76,99,96,103,119,124,91,111,115,15],
+11:[124,30,103,59,111,64,137,66,140,79,120,73,112,93,108,113,126,98,131,119,10],
+12:[109,34,103,48,99,61,129,58,138,74,121,75,111,88,118,108,130,91,128,104,7],
+13:[118,31,93,47,85,71,139,62,136,85,115,72,101,88,109,113,127,88,125,102,8],
+14:[113,28,96,57,98,85,134,47,145,62,113,69,108,85,112,110,125,85,119,107,7],
+15:[133,31,113,59,110,84,140,63,131,87,123,74,116,91,119,111,127,96,121,109,7],
+16:[129,32,111,48,98,66,143,61,148,78,126,71,115,86,124,109,133,91,146,113,8],
+17:[127,40,106,57,110,78,138,65,131,89,121,79,111,94,108,112,130,94,123,111,9],
+18:[116,40,87,65,80,92,150,69,143,96,117,78,108,91,106,112,126,96,121,111,11],
+20:[118,37,84,64,66,83,149,65,158,94,116,70,89,79,80,97,137,86,144,112,10],
+26:[116,25,104,56,110,76,129,55,127,76,118,65,109,81,114,102,124,90,129,111,7],
+28:[122,28,99,51,113,49,144,55,130,52,120,66,107,88,102,111,133,84,136,106,8],
+33:[122,49,100,76,125,88,135,74,119,82,119,85,105,102,101,120,131,101,137,121,12],
+34:[123,25,108,45,102,58,137,43,119,39,124,60,120,81,121,111,129,82,125,98,8],
+35:[123,29,104,47,98,57,138,50,122,43,131,67,119,83,116,106,139,90,136,110,8],
+36:[118,30,103,48,118,43,136,47,126,54,123,65,109,86,116,107,129,85,134,108,7],
+37:[125,34,111,50,116,44,133,54,125,68,125,69,105,82,99,90,132,83,137,106,7],
+38:[125,34,108,53,111,41,135,50,126,55,125,71,113,87,125,101,135,85,126,99,8],
+43:[123,31,106,50,120,47,136,61,126,70,122,73,110,83,112,109,125,91,118,109,9],
+44:[125,36,112,51,121,60,139,64,127,66,124,76,101,71,108,99,133,88,129,106,10],
+45:[123,30,109,49,120,44,130,57,117,55,120,70,116,82,120,107,126,90,123,103,7],
+46:[121,31,108,55,120,47,133,46,119,48,113,71,108,90,104,110,125,86,120,108,8],
+48:[121,22,105,43,121,49,136,46,127,51,122,65,113,89,106,111,130,90,135,113,8],
+51:[124,26,101,57,111,75,149,57,141,75,125,78,116,95,115,117,131,102,137,119,11],
+52:[120,28,98,51,91,70,136,54,125,70,119,68,112,79,120,100,128,88,120,108,7],
+53:[123,28,107,52,99,65,140,52,135,72,124,68,114,86,112,107,130,89,126,106,7],
+54:[122,30,103,43,90,38,137,51,144,74,121,70,112,82,113,106,130,88,141,111,7],
+55:[126,45,106,61,100,84,145,69,144,88,126,77,108,88,105,102,135,91,145,102,9],
+56:[123,24,102,45,87,65,141,47,156,57,118,64,108,77,111,110,130,87,131,112,9],
+58:[128,30,109,46,125,51,140,55,130,59,125,66,105,73,115,98,125,87,116,110,9],
+59:[119,28,101,45,116,46,136,47,119,43,121,65,109,87,104,110,131,88,135,111,9],
+60:[121,28,103,48,119,49,138,42,122,47,122,68,108,78,105,96,129,86,128,104,9],
+61:[104,34,95,61,90,83,143,58,139,81,119,73,106,90,119,111,136,90,151,112,13],
+62:[116,30,106,51,94,75,142,38,155,24,124,71,107,88,112,111,140,94,139,112,13]
+}
+function human([x,y,a,b,c,d,e,f,g,h,u,v,i,j,k,l,m,o,p,r,w]){
+ const neck=y+w*1.5,mid=(x+u)/2
+ return [[1.22*w,x,y-w*.35,x,y+w*.38],
+ [w,mid-w*1.2,neck,a,b,c,d],[w,mid+w*1.2,neck,e,f,g,h],
+ [w*2.1,mid,neck,u,v-w*.45],
+ [w*1.16,u-w*.7,v,i,j,k,l],[w*1.16,u+w*.7,v,m,o,p,r]]
+}
+// Nonhuman targets use individual joint paths, starting with the stroke width.
+const shapes={
+70:[[4,101,68,93,69,83,77],[6,104,66,95,44,86,25],[3,107,65,119,33],[7,104,68,121,74],[2,99,71,84,77,99,84,101,99],[2,118,75,140,97,162,111]],
+71:[[5,118,33,118,42],[3,116,40,98,32,78,17],[3,120,40,140,31,157,17],[5,118,47,118,63],[2,115,51,110,72,114,109],[2,121,51,124,72,122,109]],
+0:[[24,125,22,126,46],[10,109,50,86,95,93,123],[11,153,46,187,69,202,106],[28,137,58,139,84],[12,129,87,127,112,133,130],[14,155,78,151,104,153,127]],
+alternate:[[23,125,36,128,52],[11,100,45,86,69,127,80,150,85],[7,112,54,122,70,140,78],[20,104,30,102,56],[9,96,62,91,84,87,105],[9,112,62,126,81,122,99,131,116]],
+4:[[8,123,87,132,36,137,27],[7,109,96,90,84,83,97],[7,132,95,157,86,165,99],[15,122,91,123,103],[4,108,101,97,112],[4,137,99,154,109]],
+6:[[13,119,40,123,45],[4,109,60,101,80,107,96],[4,135,59,144,86,154,92],[20,119,35,123,51],[6,122,62,122,85],[8,139,36,147,26]],
+7:[[26,124,18,124,38],[16,102,52,116,48],[13,141,45,149,42],[20,118,66,122,78],[5,105,82,86,113],[5,131,83,150,113]],
+8:[[13,99,55,108,61],[6,107,68,118,81],[4,140,68,155,79],[18,110,63,130,67],[8,122,58,135,62],[7,133,71,128,81]],
+
+10:[[10,152,62,161,66],[4,146,72,155,81,174,88],[5,113,62,101,72,86,79],[11,117,60,144,66],[5,117,55,140,58],[4,157,79,174,88]],
+19:[[17,65,53,78,59],[14,83,40,119,40],[5,125,61,178,59,202,52],[20,92,56,117,60],[6,92,65,78,89],[9,121,69,133,86,121,105]],
+24:[[10,126,48,130,55],[6,117,46,94,30,106,42],[6,139,46,161,25,150,42],[16,129,64,128,87],[3,118,63,104,70,99,81],[3,141,58,155,74]],
+25:[[8,113,47,115,60],[8,128,44,126,54],[3,111,46,93,29,86,16],[17,122,58,123,68],[4,115,72,114,91],[4,129,72,123,92]],
+27:[[15,90,60,101,56],[10,109,65,106,86],[12,158,64,150,88],[26,111,48,140,57,155,63],[6,106,84,99,95],[7,149,84,140,96]],
+29:[[14,107,33,90,38],[7,98,64,75,39,83,76],[8,136,57,145,81],[32,118,40,135,48],[6,111,86,81,75,71,108],[7,129,88,149,98,162,109]],
+
+39:[[9,106,59,111,65],[4,98,60,80,50,71,60],[4,114,58,130,48,132,62],[12,98,61,108,68],[3,91,66,88,86,95,94],[3,116,66,125,84]],
+41:[[16,123,42,126,57],[4,115,54,97,55,82,76],[4,131,54,151,63,163,87],[20,124,37,126,52],[2,116,64,98,87,79,102],[2,132,62,142,80,155,92]],
+49:[[13,122,94,122,102],[4,107,71,93,82,99,97],[4,132,69,149,82,141,100],[14,111,43,112,73],[3,119,98,107,113],[3,125,98,139,110]],
+57:[[11,131,25,131,36],[5,115,43,104,63,108,90],[5,141,42,151,67,162,94],[22,125,31,125,54],[6,120,62,111,87,103,104],[6,130,67,133,99,144,113]]
+}
+function anatomy(index){
+ if(poses[index])return human(poses[index])
+ if(index===0)return shapes.alternate
+ if(shapes[index])return shapes[index]
+ if([21,22,30,31].includes(index)){
+  const [x,y,a,b,c,d]=({21:[117,80,86,76,154,77],22:[117,78,79,84,150,78],30:[108,62,66,102,150,98],31:[124,76,90,91,154,92]})[index]
+  return [[14,x,y-5,x,y+4],[7,x-15,y-9,a,b,a-7,b+7],[7,x+17,y-8,c,d,c+5,d+9],[27,x-10,y-23,x+13,y-23],[5,x-10,y+6,x-22,y+8,x-24,y+27],[5,x+10,y+6,x+22,y+8,x+26,y+27]]
+ }
+ // Small radroaches
+ const [x,y]=({40:[122,72],42:[120,70],50:[120,74]})[index]
+ return [[7,x,y,x,y+5],[2,x-4,y-8,x-14,y-12,x-23,y-3],[2,x+4,y-8,x+15,y-11,x+24,y-4],[12,x,y-21,x,y-8],[1.8,x-2,y+3,x-17,y+14],[1.8,x+2,y+3,x+16,y+14]]
+}
+const hasScan=id=>id>=77&&id!==83
+function scanner(){
+ const id=roster[kind][0]
+ const captured=hasScan(id)
+ const paths=captured?null:anatomy(kind)
+ const regions=targets.map(([,x,y,slot],i)=>{
+  if(captured){
+   const bounds=id>=117?'x="40" y="5" width="160" height="120"':id===86?'x="75" y="8.5" width="90" height="111"':'x="67.5" y="5" width="105" height="115"'
+   return '<g data-zone="'+i+'"><image '+bounds+' href="patrol-media/reel/'+id+'-'+slot+'.png"/></g>'
+  }
+  const [w,...points]=paths[slot]
+  return '<g data-zone="'+i+'"><polyline points="'+points.join(' ')+'" stroke="#92ff61" stroke-width="'+(w+1.25)+'"/><polyline points="'+points.join(' ')+'" stroke="url(#phosphor)" stroke-width="'+w+'"/></g>'
+ })
+ return '<svg class="scanner" aria-hidden="true" viewBox="0 0 240 135" preserveAspectRatio="none"><defs><pattern id="phosphor" width="2" height="1.5" patternUnits="userSpaceOnUse"><rect width="2" height="1.5" fill="#147522"/><rect width="2" height=".86" fill="#32ff14"/></pattern></defs>'+regions.join('')+'</svg>'
+}
+function drawLocks(){
+ if(talking())return
+ const counts=Array(6).fill(0)
+ for(const i of [...queued,...chosen])counts[i]++
+ scene.querySelectorAll('[data-zone]').forEach(g=>g.classList.toggle('marked',counts[g.dataset.zone]>0))
+ scene.querySelectorAll('.pin').forEach(b=>{
+  const i=+b.dataset.slot,num=counts[i]
+  b.classList.toggle('marked',num>0)
+  b.setAttribute('aria-label',targets[i][0]+' choice '+(i+1)+(num?', '+num+' locked':''))
+  b.querySelector('.locks').innerHTML=Array.from({length:num},(_,k)=>'<i style="--k:'+k+'"></i>').join('')
+ })
+}
+function aim(i){
+ scene.querySelectorAll('[data-zone]').forEach(g=>g.classList.toggle('lit',+g.dataset.zone===i))
+ document.querySelectorAll('[data-pick]').forEach(b=>b.classList.toggle('hover',+b.dataset.pick===i))
+}
+
+const talking=()=>[36,46,61,83].includes(roster[kind]?.[0])
 const brotherhood=()=>[46,47,61,62].includes(roster[kind]?.[0])
 let armor=false,evaded=0
-const asset=id=>[2,9,11].includes(id)||id>=16&&id<=35?'vats104/clear/'+id+'.png':id>=16?'vats104/reel/'+id+'.png':'vats104/'+id+'.png'
+const asset=id=>hasScan(id)&&id<86?'patrol-media/reel/aim-'+id+'.png':id>=16&&id<=35?'patrol-media/clear/'+id+'.png':id>=16?'patrol-media/reel/'+id+'.png':'patrol-media/'+id+'.png'
 const photo=(id,cls='')=>`<img alt="" class="still ${cls}" src="${asset(id)}">`
-let run=1,priorHits=0,remaining=[],bonus=0
-const points=()=>Math.min(10,hits+(run>=2?bonus+evaded:0))
-const scoreLabel=()=>points()+' / 10'+(bonus?' · +1 STIMPAK':'')+(evaded?' · +1 PASS':'')
+let run=1,priorHits=0
+const attempted=()=>hits+misses.length
+const scoreLabel=()=>attempted()?hits+' / '+attempted()+' correct':'No answers yet'
 const totalHits=()=>priorHits+hits
-const level=()=>1+Math.floor(totalHits()/4)
+const bestKey='az104.vault104.bestXP'
+let bestXP=0
+function updateBest(){
+ const xp=totalXP()
+ try{
+  const saved=Number(localStorage.getItem(bestKey))||0
+  bestXP=Math.max(bestXP,xp,saved)
+  if(bestXP>saved)localStorage.setItem(bestKey,String(bestXP))
+ }catch{bestXP=Math.max(bestXP,xp)}
+}
+function damage(question,response){
+ if(question.parts?.length>1)return question.parts.filter((p,i)=>p.a!==response[i]).length
+ return 2
+}
+const level=()=>1+Math.floor(totalXP()/100)
 const cargo=['water filters','medical supplies','spare generator parts','food rations','radio batteries']
 const supply=round=>cargo[(round-1)%cargo.length]
-function specialScreen(){
-return photo(1)+'<div class="spec">HP '+hp+' / 100 &nbsp; LV '+level()+' &nbsp; XP '+totalHits()*25+'</div>'
-}
-let packs=0,used=0
+let packs=0,colas=0
+const inventory=()=> 'Pip-Boy [P] · '+packs+' Stimpak'+(packs===1?'':'s')+' · '+colas+' Nuka-Cola'
+const workspace=false
+const reviewURL=workspace?'Review.html':'index.html#progress'
+const progressURL=(workspace?'../../Az104/Web%20Testing%20App/':'')+'index.html#progress'
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
 function film(box,file,done,manual=false){
  if(!box.isConnected)return
@@ -177,91 +424,173 @@ function film(box,file,done,manual=false){
  if(!manual&&!motion()){done?.();return}
  const v=document.createElement('video')
  v.className='reel';v.muted=true;v.playsInline=true
- v.src=(['status','lower','raise'].includes(file)?'vats104/clear/':'vats104/reel/')+file+'.mp4'
- v.loop=file==='status'
+ v.src='patrol-media/reel/'+file+'.mp4'
  const end=()=>{if(v.parentElement===box&&box.isConnected){v.remove();done?.()}}
  v.onended=v.onerror=end
  box.append(v);v.play().catch(end)
 }
-function statusVideo(box,raise=true){
- if(!motion())return
- const show=()=>{
- film(box,'status')
- box.insertAdjacentHTML('beforeend',`<div class="live">HP ${hp}/100 · LV ${level()} · ${totalHits()*25} XP</div><div class="livebar">STIMPAK (${packs}) &nbsp; / &nbsp; SCORE ${points()}/10</div>`)
- }
- if(raise)film(box,'raise',show);else show()
+const attributes=['Strength','Perception','Endurance','Charisma','Intelligence','Agility','Luck']
+const ratings=[6,5,9,11,9,5,7]
+const wristRoot='patrol-media/wrist/'
+function pip(name='status-idle'){
+ return '<img class="still" src="'+wristRoot+name+'.png" alt="Pip-Boy">'
 }
-function pip(){
-return `<div class="wrist">${photo(2)}<div class="crt">${photo(12)}<div class="vital">HP ${hp}/100 &nbsp; LV ${level()} &nbsp; XP ${totalHits()*25}</div></div><div class="caption">PIP-BOY &nbsp; // &nbsp; CONDITION &nbsp; ${hp}%</div></div>`
+function liveStats(){
+ return '<div class="live">HP '+hp+'/10 · LV '+level()+' · '+totalXP()+' XP</div><div class="livebar">STIMPAK ('+packs+') · COLA ('+colas+') · BEST '+bestXP+' XP</div>'
+}
+// A detached clip must never reopen the device or replace a newer tab.
+function wristClip(box,name,done,loop=false){
+ const v=document.createElement('video')
+ v.muted=true;v.playsInline=true;v.className='reel';v.loop=loop
+ v.src=wristRoot+name+'.mp4'
+ v.poster=wristRoot+name+'.png'
+ function end(){
+  if(!v.isConnected)return
+  v.remove()
+  done?.()
+ }
+ v.onended=v.onerror=end
+ box.append(v)
+ v.play().catch(end)
+ return v
+}
+function attributeList(selected,interactive){
+ return '<div class="attributes">'+attributes.map((label,i)=>{
+  const tag=interactive?'button':'span'
+  return '<'+tag+' data-attr="'+i+'" aria-pressed="'+(i===selected)+'">'+label+'<b>'+ratings[i]+'</b></'+tag+'>'
+ }).join('')+'</div>'
+}
+function showWrist(box,special,transition='',interactive=true){
+ const name=special?'skill-0':'status-idle'
+ box.innerHTML=pip(name)+liveStats()+(special?attributeList(0,interactive):'')
+ const live=box.querySelector('.live'),list=box.querySelector('.attributes')
+ function playSkill(index,auto){
+  box.querySelector('video')?.remove()
+  box.querySelector('img').src=wristRoot+'skill-'+index+'.png'
+  list.hidden=false;live.hidden=false
+  for(const item of list.children)item.setAttribute('aria-pressed',item.dataset.attr==index)
+  if(!motion())return
+  const v=wristClip(box,'skill-'+index,null,!auto)
+  if(auto){
+   v.onended=()=>{if(v.isConnected)playSkill((index+1)%attributes.length,true)}
+   v.playbackRate=.75
+  }
+ }
+ if(list&&interactive)list.onclick=e=>{
+  const item=e.target.closest('button')
+  if(item)playSkill(+item.dataset.attr,false)
+ }
+ function ready(){
+  live.hidden=false
+  if(special)playSkill(0,true)
+  else if(motion())wristClip(box,name,null,true)
+ }
+ if(!transition||!motion()){ready();return}
+ const opening=transition.endsWith('-up')
+ live.hidden=opening
+ if(list)list.hidden=opening
+ wristClip(box,transition,ready)
 }
 function hud(old){
-return `<div class="dial"><div class="meter ${hp<80?'warn':''}"><div class="row"><span>HP ${hp}/100</span><span>LV ${level()} · ${totalHits()*25} XP</span><span>CRIT ${streak%3}/3</span></div>${armor?'<div>◆ ARMOR · Blocks next 10 HP loss</div>':''}<div class="track"><div class="hp" style="--old:${old}%;width:${hp}%"></div></div></div></div>`
+return `<div class="dial"><div class="meter ${hp<=4?'warn':''}"><div class="row"><span>HP ${hp}/10</span><span>LV ${level()} · ${totalXP()} XP</span><span>CRIT ${streak%3}/3</span></div>${armor?'<div>◆ ARMOR · Blocks the next hit</div>':''}<div class="track"><div class="hp" style="--old:${old*10}%;width:${hp*10}%"></div></div><div class="xpTrack" title="XP to next level"><i style="width:${totalXP()%100}%"></i></div></div></div>`
 }
 function display(pins=false,result='',old=hp){
 const [id,name,parts,...coords]=roster[kind]
 const speech=talking()
-const clip=({63:'glowing-roach',64:'roach-road',65:'raider-woods',66:'ghoul-avenue',67:'ghoul-brush',68:'ghoul-charge',69:'ghoul-crawl',53:'fly-woods',54:'roach-pipe',55:'roach-door',56:'roach-crate',57:'raider-hall',58:'scum',59:'raider-rail',60:'raider-door',61:'aspirant-talk',62:'aspirant-attack',48:'strider',49:'patroller',50:'synth',51:'legendary-strider',46:'bos-talk',47:'bos-attack',43:'queen',44:'razor-marsh',45:'legendary-glowing',42:'assaultron',41:'yao-guai',38:'bloatfly',39:'radstag',40:'gunner',32:'matriarch',33:'king',34:'glowing',35:'razor',36:'truce',22:'ghoul',23:'gutsy',24:'protectron',25:'roamer',26:'roamer-yard',27:'stalker',28:'stalker-street',29:'stalker-alley',30:'reaver',31:'ghoul-close',8:'claw',6:critical?'crit':'sting',16:'mole',17:'boss',20:critical?'mongrel-crit':'mongrel',21:critical?'skirmisher-vats':'skirmisher'})[id]
+const clip=id>=117?'new-'+id:id>=107?'coast-'+id:id>=103?'shore-'+id:id>=95?'island-'+id:id>=86?'machine-'+id:({84:'bloodbug-lakeside',85:'bloodbug-road',77:'stalker-plaza',78:'ghoul-station',79:'reaver-legend',80:'resident-rail',81:'security-baskets',82:'officer-stairs',83:'resident-talk',70:'demon',71:'dominator',72:'devil-house',73:'devil-woods',74:'devil-legend',75:'behemoth-day',76:'behemoth-night',63:'glowing-roach',64:'roach-road',65:'raider-woods',66:'ghoul-avenue',67:'ghoul-brush',68:'ghoul-charge',69:'ghoul-crawl',53:'fly-woods',54:'roach-pipe',55:'roach-door',56:'roach-crate',57:'raider-hall',58:'scum',59:'raider-rail',60:'raider-door',61:'aspirant-talk',62:'aspirant-attack',48:'strider',49:'patroller',50:'synth',51:'legendary-strider',46:'bos-talk',47:'bos-attack',43:'queen',44:'razor-marsh',45:'legendary-glowing',42:'assaultron',41:'yao-guai',38:'bloatfly',39:'radstag',40:'gunner',32:'matriarch',33:'king',34:'glowing',35:'razor',36:'truce',22:'ghoul',23:'gutsy',24:'protectron',25:'roamer',26:'roamer-yard',27:'stalker',28:'stalker-street',29:'stalker-alley',30:'reaver',31:'ghoul-close',19:'claw',18:critical?'crit':'sting',16:'mole',17:'boss',20:critical?'mongrel-crit':'mongrel',21:critical?'skirmisher-vats':'skirmisher'})[id]
 const passed=result==='evaded'
 const recorded=clip&&(result==='dead'||result==='safe'||passed)&&motion()
 targets=parts.split('|').map((s,i)=>[s,coords[i*2],coords[i*2+1]])
-const down=result==='dead',safe=result==='safe',up=(down||safe)&&totalHits()%4===0
-if(id===6)targets=[['Stinger',57,21],['R. claw',34,60],['L. claw',67,64],['Body',51,72],['R. leg',42,82],['L. leg',63,80]]
-if(id===8&&n>0)targets=[['Head',55,29],['R. arm',37,50],['L. arm',63,44],['Torso',46,39],['R. leg',38,68],['L. leg',54,60]]
+const down=result==='dead',safe=result==='safe',up=(down||safe)&&totalXP()%100<25
+if(id===18)targets=[['Stinger',57,21],['R. claw',34,60],['L. claw',67,64],['Body',51,72],['R. leg',42,82],['L. leg',63,80]]
+if(id===19)targets=[['Head',55,29],['R. arm',37,50],['L. arm',63,44],['Torso',46,39],['R. leg',38,68],['L. leg',54,60]]
+targets.forEach((t,i)=>t.push(i))
 if((pins||result)&&n%2===1)targets=[targets[0],targets[4],targets[5],targets[3],targets[1],targets[2]]
-let content=photo(id===6?18:(pins||result)&&id===8&&n>0?19:id,id===10?'robot':'')
-if(passed)content+='<div class="kill">SAFE PASSAGE · +1 POINT</div>'
+const home=!pins&&!result
+let content=home?'<img class="still" style="object-fit:cover" src="patrol-media/reel/vault-boy.png" alt="Vault Boy winking and giving a thumbs-up">':photo(id)
+if(passed)content+='<div class="kill">SAFE PASSAGE · SKIPPED</div>'
 if(result==='blocked')content+='<div class="kill">ARMOR ABSORBED THE HIT</div>'
-if(safe)content=photo(brotherhood()?id:37)+'<div class="kill">SAFE PASSAGE · +25 XP</div>'
-if(pins&&!speech)content+=targets.slice(0,options.length).map(([label,x,y],i)=>`<button data-pick="${i}" class="pin" aria-label="${label} choice ${i+1}" style="left:${x}%;top:${y}%">${i+1}</button>`).join('')
-if(result==='hurt')content+='<div class="injury"><video muted loop playsinline poster="vats104/clear/injured.png" src="vats104/clear/injured.mp4" aria-label="Vault Boy walking with his arm in a sling"></video></div>'
+if(safe)content=photo(id===36?37:id)+'<div class="kill">SAFE PASSAGE · +25 XP</div>'
+if(pins&&!speech){
+ content+=scanner()
+ content+=targets.map(([label,x,y],i)=>{
+  if(i>=options.length&&!queued.includes(i))return ''
+  const past=i>=options.length
+  return '<button '+(past?'disabled':'data-pick="'+i+'"')+' data-slot="'+i+'" class="pin'+(past?' past':'')+'" aria-label="'+label+' choice '+(i+1)+'" style="left:'+x+'%;top:'+y+'%">'+(i+1)+'<span aria-hidden="true" class="locks"></span></button>'
+ }).join('')
+}
+if(result==='hurt')content+='<div class="injury"><video muted loop playsinline poster="patrol-media/clear/injured.png" src="patrol-media/clear/injured.mp4" aria-label="Vault Boy walking with his arm in a sling"></video></div>'
 if(down){
-const cut=id===8||id===7?15:id===5?14:id===9?13:0
-content+=`<canvas></canvas><div class="endshot">${cut?photo(cut):''}<div class="kill">${critical?'★ CRITICAL STRIKE':[34,35].includes(id)?'PATH CLEARED':id===17?'BOSS HIT':'TARGET ELIMINATED'}<br><small>${name.toUpperCase()} &nbsp; +25 XP</small></div></div>`
+content+=`<canvas></canvas><div class="endshot"><div class="kill">${critical?'★ CRITICAL STRIKE':[34,35].includes(id)?'PATH CLEARED':id===96?'TARGET HIT':[17,75,76].includes(id)?'BOSS HIT':'TARGET ELIMINATED'}<br><small>${name.toUpperCase()} &nbsp; +25 XP</small></div></div>`
 }
-scene.innerHTML=`<div class="frame ${result}"><div class="row status"><span>${speech?'SPEECH':pins?'V.A.T.S.':result==='hurt'?'STAT':'VAULT 104'}</span><span>${result==='hurt'?'DAMAGE −10 HP':name.toUpperCase()}</span></div><div class="screen">${content}</div>${hud(old)}</div>
-<div class="row tools"><button id="stat">Pip-Boy [P] · ${packs} Stimpak${packs===1?'':'s'}</button>${(down||safe||passed)&&clip?'<button class="replay" id="replay">↻ Replay</button>':''}<small id="scoreLabel">${bonus||evaded||!pins?scoreLabel():brotherhood()?'CHECKPOINT':speech?'MARSH ROAD':'LOCK TARGET'}</small></div>
+scene.innerHTML=`<div class="frame ${result}"><div class="row status"><span>${speech?'SPEECH':pins?'V.A.T.S.':result==='hurt'?'STAT':'VAULT 104'}</span><span>${result==='hurt'?'DAMAGE −'+(old-hp)+' HP':home?'READY FOR PATROL':name.toUpperCase()}</span></div><div class="screen">${content}</div>${hud(old)}</div>
+<div class="row tools"><button id="stat">${inventory()}</button>${(down||safe||passed)&&clip?'<button class="replay" id="replay">↻ Replay</button>':''}<small id="scoreLabel">${attempted()||!pins?scoreLabel():brotherhood()?'CHECKPOINT':id===83?'VAULT 81':speech?'MARSH ROAD':'LOCK TARGET'}</small></div>
 ${up?'<div class="level">★ LEVEL UP &nbsp; // &nbsp; LEVEL '+level()+' <button id="stats">S.P.E.C.I.A.L.</button></div>':''}
-<dialog id="device"><div class="row"><small>PIP-BOY · LV ${level()} · ${totalHits()*25} XP</small><button id="close">Close ×</button></div><div class="screen">${pip()}</div><div class="row"><button id="health">Status</button><button id="stim">Stimpak</button><button id="special">S.P.E.C.I.A.L.</button></div></dialog>`
+<dialog id="device"><div class="row"><small>PIP-BOY · LV ${level()} · ${totalXP()} XP</small><button id="close">Close ×</button></div><div class="screen">${pip()}</div><div class="row aid"><button id="health">Status</button><button id="cola">Nuka-Cola</button><button id="stim">Stimpak</button><button id="special">S.P.E.C.I.A.L.</button></div></dialog>`
 const device=$('device'),view=device.querySelector('.screen')
-let injecting=false
-const canHeal=()=>run>=2&&packs>0&&hp<100&&!injecting
+let injecting=false,closing=false
+const canHeal=()=>run>=2&&packs>0&&hp>0&&hp<10&&!injecting&&!closing
+const canDrink=()=>colas>0&&hp>0&&hp<10&&!injecting&&!closing
 const refreshStim=()=>{
+ $('cola').disabled=!canDrink()
+ $('cola').textContent='Nuka-Cola ('+colas+')'+(hp===10?' · Full HP':colas?' +1 HP':'')
  $('stim').disabled=!canHeal()
- $('stim').textContent='Stimpak ('+packs+')'+(run<2?' · Unlocks on patrol 2':hp===100?' · Full HP':packs?(bonus?' +10 HP only':' +10 HP · +1 point'):'')
+ if(injecting){$('stim').textContent='Stimpak ('+packs+')';$('cola').textContent='Nuka-Cola ('+colas+')';return}
+ $('stim').textContent='Stimpak ('+packs+')'+(run<2?' · Unlocks on patrol 2':hp===10?' · Full HP':packs?' +'+Math.min(2,10-hp)+' HP':'')
 }
+refreshStim()
 function closeDevice(){
  injecting=false
  device.close();view.innerHTML=''
 }
-const open=special=>{
-if(injecting)return
-$('device').querySelector('.screen').innerHTML=special?specialScreen():pip()
-const raising=!device.open
-if(raising)device.showModal()
-refreshStim()
-if(!special)statusVideo(view,raising)
+let specialTab=false
+function open(special){
+ if(injecting||closing)return
+ const opening=!device.open
+ const tab=special?'special':'status'
+ const transition=opening?tab+'-up':specialTab!==special?'to-'+tab:''
+ specialTab=special
+ if(opening)device.showModal()
+ refreshStim()
+ $('health').setAttribute('aria-pressed',!special)
+ $('special').setAttribute('aria-pressed',special)
+ showWrist(view,special,transition)
+}
+function lower(){
+ if(closing)return
+ if(injecting||!motion()){closeDevice();return}
+ closing=true
+ refreshStim()
+ view.replaceChildren()
+ wristClip(view,specialTab?'special-down':'status-down',closeDevice)
 }
 $('stat').onclick=$('health').onclick=()=>open(false)
 $('special').onclick=()=>open(true)
-$('close').onclick=()=>film(view,'lower',closeDevice)
-device.onclose=()=>{if(!device.open){injecting=false;view.innerHTML=''}}
-$('stim').onclick=()=>{
- if(!canHeal())return
+$('close').onclick=lower
+device.oncancel=e=>{e.preventDefault();lower()}
+device.onclose=()=>{if(!device.open){closing=false;injecting=false;view.replaceChildren()}}
+$('stim').onclick=()=>heal(false)
+$('cola').onclick=()=>heal(true)
+function heal(drink){
+ if(!(drink?canDrink():canHeal()))return
  injecting=true
- const credit=!bonus
- bonus=1
- packs--;used++;hp=Math.min(100,hp+10)
+ const restored=drink?1:Math.min(2,10-hp)
+ if(drink)colas--
+ else packs--
+ hp+=restored
  refreshStim()
  scene.querySelector('.dial').outerHTML=hud(hp)
  $('scoreLabel').textContent=scoreLabel()
- $('rescue')?.remove()
- $('stat').textContent='Pip-Boy [P] · '+packs+' Stimpak'+(packs===1?'':'s')
+ $('stat').textContent=inventory()
  const main=scene.querySelector('.frame .screen')
- if(result==='hurt'){main.querySelector('.reel')?.remove();main.querySelector('.injury')?.remove();main.querySelector('.still').style.filter='none';scene.querySelector('.status span:last-child').textContent=credit?'HEALED +10 HP · +1 POINT':'HEALED +10 HP'}
- view.innerHTML=pip()
- film(view,used%2?'stim':'stim2',closeDevice)
+ if(result==='hurt'){main.querySelector('.reel')?.remove();main.querySelector('.injury')?.remove();main.querySelector('.still').style.filter='none';scene.querySelector('.status span:last-child').textContent='HEALED +'+restored+' HP'}
+ if(drink){consume(view,true,hp-restored,closeDevice);return}
+ view.replaceChildren()
+ film(view,'stimpak-use',closeDevice)
+ if(device.open)view.insertAdjacentHTML('beforeend','<div class="dose" role="status"><span>HP '+hp+'/10 <b>+'+restored+'</b></span><span>STIMPAK ('+packs+')</span><span>COLA ('+colas+')</span></div>')
 }
 const screen=scene.querySelector('.frame .screen')
+if(id===83&&pins&&!part)film(screen,'resident-greet')
 if(id===36&&pins&&!part)film(screen,'guard')
 if(result==='hurt'&&motion()){
  const injury=screen.querySelector('.injury')
@@ -285,7 +614,7 @@ if(up)$('stats').onclick=()=>open(true)
 function levelAfter(delay){
 if(!up)return
 setTimeout(()=>{
-if(screen.isConnected&&!screen.querySelector('video'))screen.innerHTML=specialScreen()+'<div class="kill">★ LEVEL UP · '+level()+'</div>'
+if(screen.isConnected&&!screen.querySelector('video'))showWrist(screen,true,'special-up',false)
 },delay)
 }
 if(recorded)film(screen,clip,()=>levelAfter(650))
@@ -350,29 +679,152 @@ const all=[...EXAM.questions,...EXAM.cases.flatMap(c=>c.qs.map(q=>({...q,c,d:EXA
 const banks=[['All questions',all],...EXAM.domains.map(d=>[d.name,all.filter(q=>q.d===d.id)]),...EXAM.practiceForms.map((ids,i)=>['Local test '+(i+1),all.filter(q=>ids.includes(q.id))]),['Case studies',all.filter(q=>q.c)]]
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){let r=Math.floor(Math.random()*(j+1));[a[r],a[j]]=[a[j],a[r]]}return a}
 let patrolMode="mixed",bank=0,deck=[],n,hits,hp,q,part,answers,options,chosen,locked,misses,kind
+const studyKey='az104.vault104.journal.v1'
+const byId=new Map(all.map(item=>[String(item.id),item]))
+function loadJournal(){
+ const data={seen:{},missed:[],claimed:[],pending:0}
+ try{
+  const stored=localStorage.getItem(studyKey)
+  if(stored)return JSON.parse(stored)
+  const previous=JSON.parse(localStorage.getItem('az104.studyDesk.v1')||'{}')
+  const saved=(previous.attempts||[]).filter(a=>a.mode==='patrol')
+  const pending=Object.keys(localStorage).filter(k=>/^az104\.patrol\.\d+$/.test(k))
+   .map(k=>JSON.parse(localStorage.getItem(k))).filter(e=>e?.answers)
+  const logs=[...new Map([...saved,...pending].map(e=>[e.ts,e])).values()].sort((a,b)=>a.ts-b.ts)
+  for(const log of logs){
+   if(/patrol 1 ·/.test(log.title))data.missed=[]
+   for(const [id,response] of Object.entries(log.answers)){
+    const item=byId.get(id)
+    if(!item)continue
+    data.seen[id]=log.ts
+    data.last=log.ts
+    if(!correct(item,[response].flat())&&!data.missed.includes(id))data.missed.push(id)
+   }
+  }
+ }catch{}
+ return data
+}
+let journal=loadJournal(),studyBonus=0,firstAnswer=true
+const totalXP=()=>totalHits()*25+studyBonus
+function persist(){
+ try{localStorage.setItem(studyKey,JSON.stringify(journal))}
+ catch{if(!$('storageWarning'))document.body.insertAdjacentHTML('afterbegin','<p role="alert" id="storageWarning">Browser storage unavailable. Study rewards and question history will last only on this page.</p>')}
+}
+function recordQuestion(ok){
+ if(firstAnswer){
+  journal.missed=[]
+  journal.claimed=[]
+  journal.pending=0
+  firstAnswer=false
+ }
+ const id=String(q.id)
+ journal.last=Math.max(Date.now(),(journal.last||0)+1)
+ journal.seen[id]=journal.last
+ const cycles=journal.cycles??={}
+ for(const [name,pool] of banks){
+  if(pool.length&&pool.every(item=>journal.seen[item.id]>(cycles[name]||0)))cycles[name]=journal.last
+ }
+ if(!ok&&!journal.missed.includes(id))journal.missed.push(id)
+ persist()
+}
+function nextDeck(pool){
+ // Each bank has its own cycle. A submission also counts in overlapping banks.
+ const cycle=journal.cycles??={}
+ const key=banks[bank][0],since=cycle[key]||0
+ const fresh=[],used=[]
+ for(const item of pool)(journal.seen[item.id]>since?used:fresh).push(item)
+ const shuffled=shuffle(fresh)
+ return shuffled.concat(shuffle(used)).slice(0,10)
+}
+function studySummary(){
+ return journal.claimed.length+' / '+journal.missed.length+' studied · '+journal.pending+' Nuka-Cola · '+(journal.pending*12.5)+' XP for your next run'
+}
+function scrounge(){
+ const list=journal.missed.map(id=>{
+  const m=byId.get(id)
+  if(!m)return ''
+  const done=journal.claimed.includes(id)
+  const context=m.c?'<details><summary>Case file · '+m.c.title+'</summary>'+m.c.tabs.map(([k,v])=>'<h3>'+k+'</h3>'+v).join('')+'</details>':''
+  return '<div class="studyRow"><label><input type="checkbox" data-study="'+id+'" '+(done?'checked disabled':'')+'> Studied '+id+'</label><details><summary>'+m.q+'</summary>'+context+'<p><strong>'+solution(m)+'</strong></p>'+(m.x||'')+'</details></div>'
+ }).join('')
+ return '<section class="scrounge"><div class="row"><span class="tag">Study · Last run</span><a id="reviewCards" href="'+reviewURL+'" target="_blank" rel="noopener">Review ↗</a></div>'+
+ '<p>Open a missed question to review it. Mark it studied once for 1 Nuka-Cola (+1 HP) and 12.5 XP.</p><strong id="studyTotal" aria-live="polite">'+studySummary()+'</strong>'+
+ (list||'<p>No missed questions to study.</p>')+'</section>'
+}
+document.addEventListener('change',e=>{
+ const box=e.target,id=box.dataset.study
+ if(!id||!box.checked||!journal.missed.includes(id))return
+ box.disabled=true
+ if(journal.claimed.includes(id))return
+ try{
+  const latest=JSON.parse(localStorage.getItem(studyKey))
+  if(latest&&latest.last!==journal.last){box.checked=false;$('studyTotal').textContent='A newer run is available. Reload to review it.';return}
+  if(latest)journal=latest
+ }catch{}
+ const earned=!journal.claimed.includes(id)
+ if(earned){journal.claimed.push(id);journal.pending++;persist()}
+ $('studyTotal').textContent=studySummary()
+ if($('start')){
+  studyBonus=journal.pending*12.5
+  colas=journal.pending
+  $('stat').textContent=inventory()
+  scene.querySelector('.dial').outerHTML=hud(hp)
+  $('device').querySelector('small').textContent='PIP-BOY · LV '+level()+' · '+totalXP()+' XP'
+ }
+ if(earned)xpAward(12.5,journal.pending*12.5)
+})
+const chime=new Audio('patrol-media/reel/xp.mp3')
+function xpAward(amount,total){
+ chime.currentTime=0
+ chime.play().catch(()=>{})
+ $('xpAward')?.remove()
+ const notice=document.createElement('div')
+ notice.id='xpAward'
+ notice.setAttribute('role','status')
+ const before=(total-amount)%100,after=total%100,up=before+amount>=100
+ notice.innerHTML='<b>+'+amount+' XP</b> &nbsp; '+(up?'★ LEVEL UP · ':'LV ')+(1+Math.floor(total/100))+'<div><i style="width:'+after+'%"></i></div>'
+ document.body.append(notice)
+ if(motion())notice.querySelector('i').animate(up?[{width:before+'%'},{width:'100%',offset:.6},{width:'0%',offset:.61},{width:after+'%'}]:[{width:before+'%'},{width:after+'%'}],1000)
+ setTimeout(()=>notice.remove(),2200)
+}
+function consume(view,drink,old,done){
+ view.replaceChildren()
+ const end=()=>{view.replaceChildren();done()}
+ film(view,drink?'drink':'eat',end)
+ if(!view.querySelector('video'))return
+ view.insertAdjacentHTML('beforeend','<div class="food"><b>'+(drink?'Nuka-Cola':'Caravan Lunch')+'</b><span>'+(drink?colas+' left':'Vault 104')+'</span><strong>'+(hp>old?'+1 HP':'Full HP')+'</strong><footer>HP '+hp+'/10 &nbsp; LV '+level()+' &nbsp; '+totalXP()+' XP</footer><em>'+(drink?'DRINK':'EAT')+' &nbsp; · &nbsp; '+old+' → '+hp+' HP</em></div>')
+}
+
 function lobby(){
-run=1;priorHits=bonus=0;remaining=[]
-locked=true;packs=used=0;streak=0;hits=0;hp=100;kind=0;display();$('reset').hidden=true
+run=1;priorHits=0;armor=false;evaded=0;misses=[]
+locked=true;packs=0;streak=0;hits=0;hp=10;studyBonus=0;updateBest();kind=0;colas=journal.pending;studyBonus=colas*12.5;display();$('reset').hidden=true
+scene.insertAdjacentHTML('beforeend',scrounge())
+
 panel.innerHTML=`<div class="tag">V.A.T.S. &nbsp; / &nbsp; Vault 104</div><h1>Fallout</h1>
-<p>Survive ten encounters. In combat, aim at a body part to choose your answer. Meet the Brotherhood halfway through Mixed or Bunker Patrol. On Marsh Patrol, talk your way past a checkpoint halfway through.</p>
-<p>Each wrong answer costs 10 HP. Score <b>8 out of 10</b> to survive. On patrol 1, you must get all 8 points from correct answers.</p><p>Get three answers right in a row for a critical strike and a Stimpak. From patrol 2 onward, press P to use a Stimpak and restore 10 HP. The first Stimpak used on each patrol from patrol 2 onward also adds one point. Extra doses only heal. Earn 25 XP per correct answer and level up every 100 XP.</p>
+<p>Survive ten encounters. In combat, aim at a body part to choose your answer. Mixed patrols end with a random boss. Half the time, you’ll also meet a settler, a vault resident or the Brotherhood along the way. Choose Marsh or Bunker for a guaranteed checkpoint.</p>
+<p class="tag">Personal best · ${bestXP} XP</p>
+<p>Start with <b>10 HP</b>. A miss costs 2 HP, or 1 HP per wrong part on multipart questions. At zero HP your run ends. Survive ten encounters for a caravan lunch (+1 HP). Your health carries over.</p>
+<p>Each correct answer earns 25 XP. Three in a row earn a Stimpak. From patrol 2, press P to restore up to 2 HP per dose. Only answers count toward your quiz score.</p>
 <label class="tag" for="bank">Question bank</label><select id="bank">${banks.map(([label,pool],i)=>`<option value="${i}" ${i==bank?'selected':''}>${label} (${pool.length})</option>`).join('')}</select>
-<label class="tag" for="enemies">Encounters</label><select id="enemies"><option value="mixed">Mixed patrol · Brotherhood checkpoint</option><option value="ruins" ${patrolMode==="ruins"?"selected":""}>Ruins Patrol · Glowing Radroach, Raiders &amp; Ghouls</option><option value="bunker" ${patrolMode==="bunker"?"selected":""}>Bunker Patrol · Radroaches, Raiders &amp; Brotherhood</option><option value="synth" ${patrolMode==="synth"?"selected":""}>Synth Patrol · All five Synth types</option><option value="marsh" ${patrolMode==="marsh"?"selected":""}>Marsh Patrol · Mirelurk Queen &amp; a speech check</option><option value="reel" ${patrolMode==="reel"?"selected":""}>Robots &amp; Ghouls · 10 encounters</option></select>
-<button class="go wide" id="start">Start patrol →</button><small>Answers save to Progress · Attempts in this browser</small>`
+<label class="tag" for="enemies">Encounters</label><select id="enemies"><option value="mixed">Mixed patrol · Random enemies &amp; bosses</option><option value="vault" ${patrolMode==="vault"?"selected":""}>Vault 81 · Residents, Security &amp; Ghouls</option><option value="rust" ${patrolMode==="rust"?"selected":""}>Rust Devil Patrol · Robots &amp; Behemoths</option><option value="ruins" ${patrolMode==="ruins"?"selected":""}>Ruins Patrol · Glowing Radroach, Raiders &amp; Ghouls</option><option value="bunker" ${patrolMode==="bunker"?"selected":""}>Bunker Patrol · Radroaches, Raiders &amp; Brotherhood</option><option value="synth" ${patrolMode==="synth"?"selected":""}>Synth Patrol · All five Synth types</option><option value="marsh" ${patrolMode==="marsh"?"selected":""}>Marsh Patrol · Mirelurks, checkpoint &amp; Queen</option><option value="reel" ${patrolMode==="reel"?"selected":""}>Robots &amp; Ghouls · 10 encounters</option></select>
+<button class="go wide" id="start">Start patrol →</button><small>Answers save to <a href="${progressURL}" target="_blank" rel="noopener">Progress ↗</a> in this browser</small>`
 $('start').onclick=()=>{bank=+$('bank').value;patrolMode=$('enemies').value;start()}
 }
 function start(){
- packs=used=streak=priorHits=0
+ firstAnswer=true;colas=journal.pending;studyBonus=colas*12.5;hits=0
+ hp=10
+ packs=streak=priorHits=0
  run=1
- remaining=shuffle(banks[bank][1])
+ updateBest()
  beginLeg()
 }
 function continuePatrol(){
+
  priorHits+=hits
  run++
  beginLeg()
 }
-const progressURL=location.search==='?review'?'../../Az104/Web%20Testing%20App/index.html#progress':'index.html#progress'
+
 let logEntry
 function saveResponse(){
  const response=['s','yn'].includes(q.type)?answers[0]:answers.slice()
@@ -383,57 +835,63 @@ function saveResponse(){
   logEntry.saved=true
  }catch{logEntry.saved=false}
 }
+// Mix distinct combat families with an occasional speech encounter and a final boss.
+// Prefer variants that didn't appear on the previous patrol.
+function mixedPatrol(previous=[]){
+ const families=[
+  [0],[2,79,81,94],[78],[80],[83,84,85,97,98],[99],[101],[102,105,111],[103],[106],[109,110],[43,44,45,46,51],[4],[26],[6,57,75],[5,7,72],[8],[10],[3,11,76],
+  [1,12,13,14,15,16,17,18,52,53,54,55,63,64,65,91],[90,92,93,95,96],[66],[67,68],[20,87],[21,22,30,86,88],[24,39],[70,71],[25],[27,89],
+  [28,56,77],[34,35,36,38],[40,41,42,49,50],[58,59,73,74]
+ ]
+ const queen=roster.findIndex(([id])=>id===43)
+ const bosses=[[9,61,62],[19,100],[104],[107],[108],[queen],[31],[37],[60],[82]]
+ const fresh=group=>group.filter(i=>!previous.includes(i))
+ const pickFrom=group=>shuffle(fresh(group).length?fresh(group):group)[0]
+ const checkpoint=Math.random()<0.5
+ const lineup=shuffle(families.filter(group=>fresh(group).length)).slice(0,checkpoint?8:9).map(pickFrom)
+ if(checkpoint){
+  // Leave a fight after the checkpoint so recovered armor can be used.
+  const slot=1+Math.floor(Math.random()*7)
+  const contacts=[[23],[69],[32,47]].filter(group=>group.every(i=>!previous.includes(i)))
+  lineup.splice(slot,0,pickFrom(shuffle(contacts)[0]))
+ }
+ lineup.push(pickFrom(shuffle(bosses.filter(group=>fresh(group).length===group.length))[0]))
+ return lineup
+}
 function beginLeg(){
- const routeName={mixed:'Mixed',ruins:'Ruins',bunker:'Bunker',synth:'Synth',reel:'Robots & Ghouls',marsh:'Marsh'}[patrolMode]
- logEntry={ts:Date.now(),title:'Vault 104 · '+routeName+' patrol '+run+' · '+banks[bank][0],answers:{}}
+ const routeName={mixed:'Mixed',vault:'Vault 81',rust:'Rust Devil',ruins:'Ruins',bunker:'Bunker',synth:'Synth',reel:'Robots & Ghouls',marsh:'Marsh'}[patrolMode]
+ logEntry={ts:Math.max(Date.now(),(logEntry?.ts||0)+1),title:'Vault 104 · '+routeName+' patrol '+run+' · '+banks[bank][0],answers:{}}
 
-const robots=[6,11,28], families=[[1,18],[12,13],[14,15,16],[17]]
+const robots=[6,11,28], families=[[1,18,64],[12,13],[14,15,16,63],[17,65,91],[90,92,93],[95,96]]
 const ghouls=shuffle(families).map(group=>shuffle(group)[0])
-const newcomers=[24,25,26,27]
-const rotating=run===1?newcomers:run===2?[4,8,shuffle([3,5,7])[0]]:shuffle([3,4,5,7,8,...newcomers]).slice(0,3)
 const synths=[34,35,36,37,38]
-const streetGhouls=shuffle([52,53,54,55])
-order=patrolMode==='ruins'
- ? [50,streetGhouls[0],51,streetGhouls[1],49,43,streetGhouls[2],44,streetGhouls[3],17]
+const streetGhouls=shuffle([52,53,54,55,90,91,92,93,95,96])
+const behemoth=run%2?61:62
+// A supply run through the outskirts, a resident's checkpoint, then the vault.
+order=patrolMode==='vault'
+ ? [...shuffle([63,64,65,shuffle(robots)[0]]),69,...shuffle([66,67,7,shuffle(synths)[0]]),68]
+ : patrolMode==='rust'
+ ? [...shuffle([56,57,58,59,...robots,7]),60,behemoth]
+ : patrolMode==='ruins'
+ ? [50,streetGhouls[0],51,streetGhouls[1],49,43,streetGhouls[2],44,streetGhouls[3],streetGhouls.slice(0,4).includes(91)?17:shuffle([17,91])[0]]
  : patrolMode==='bunker'
  ? run%2 ? [39,40,43,41,47,45,42,7,46,44] : [39,50,51,41,47,45,49,7,46,44]
  : patrolMode==='synth'
  ? [...shuffle([...synths.slice(0,3),...robots,7,5]),38,37]
  : patrolMode==='marsh'
- ? [2,ghouls[0],19,shuffle(robots)[0],23,30,run===1?21:shuffle([10,21,22])[0],20,31,29]
+ ? [99,ghouls[0],19,run%2?70:71,23,...shuffle([86,87,88]),31,29]
  : patrolMode==='reel'
- ? shuffle([...robots,...families.flatMap(group=>shuffle(group).slice(0,2))])
- : [...shuffle([...rotating,0,2,10,run===1?28:shuffle(robots)[0],...ghouls.slice(0,5-rotating.length)]),9]
+ ? shuffle([...robots,...ghouls,shuffle(families.flat().filter(i=>!ghouls.includes(i)))[0]])
+ : mixedPatrol(run===1?[]:order)
 if(patrolMode==='reel'&&run%2===0){
- order=order.map(i=>i===1?streetGhouls[0]:i===18?streetGhouls[1]:i)
-}
-if(patrolMode==='mixed'){
- // Trade one ghoul slot for the checkpoint, keeping the boss at the end.
- const slot=order.indexOf(ghouls[0])
- order[slot]=order[4]
- order[4]=run%2?32:47
- if(run>=2){
-  order[order.indexOf(0)]=shuffle([40,41,42,49,50])[0]
-  if(order.includes(3))order[order.indexOf(3)]=shuffle([43,44,45,46,51])[0]
-  if(order.includes(24)&&run%2===0)order[order.indexOf(24)]=39
- }
- if(run>=2)order[order.indexOf(ghouls[1])]=shuffle(synths)[0]
+ const extras=streetGhouls.filter(i=>!order.includes(i))
+ order=order.map(i=>i===1||i===18?extras.pop():i)
 }
 armor=false
 evaded=0
-const previous=new Set(deck)
-deck=remaining.splice(0,10)
-if(deck.length<10){
- const held=new Set(deck)
- const fresh=shuffle(banks[bank][1])
- // Draw the tail of the old cycle first. Keep duplicates out of this leg.
- remaining=fresh.sort((a,b)=>Number(previous.has(a))-Number(previous.has(b)))
- const refill=remaining.filter(x=>!held.has(x)).slice(0,10-deck.length)
- deck.push(...refill)
- remaining=remaining.filter(x=>!refill.includes(x))
-}
-n=hits=bonus=0;hp=100;misses=[];$('reset').hidden=false;loadQuestion()}
-function loadQuestion(){q=deck[n];kind=order[n];part=0;answers=[];round()}
+deck=nextDeck(banks[bank][1])
+n=hits=0;misses=[];$('reset').hidden=false;loadQuestion()}
+function loadQuestion(){q=deck[n];kind=order[n];part=0;answers=[];queued=[];layouts=[];round()}
 const count=()=>q.type==='o'?q.items.length:q.type==='m'?q.a.length:1
 const last=()=>!q.parts||part===q.parts.length-1
 function evadeCheckpoint(){
@@ -441,30 +899,35 @@ function evadeCheckpoint(){
  locked=true
  evaded=1
  critical=false
- remaining.push(q)
+
  display(false,'evaded')
- panel.innerHTML='<div class="tag">Brotherhood of Steel · +1 patrol point</div><h2>Safe passage</h2><p>You wave goodbye and head down the road. This question returns to the bank. No answer, XP or critical charge was recorded.</p><button class="go wide" id="next">Next encounter →</button>'
+ panel.innerHTML='<div class="tag">Brotherhood of Steel · Question skipped</div><h2>Safe passage</h2><p>You wave goodbye and head down the road. This question returns to the bank. No answer, XP or critical charge was recorded.</p><button class="go wide" id="next">Next encounter →</button>'
  $('next').onclick=()=>{n++;loadQuestion()}
  window.scrollTo(0,0)
 }
 function round(){
 locked=false;chosen=[]
 let list=q.parts?q.parts[part].o:q.items?[...q.items,...q.pool]:q.o
-options=shuffle(list.map((text,id)=>({text,id})))
+// Keep repeated answer lists mapped to the same limbs across parts and undo.
+const matching=q.parts?.findIndex(p=>p.o.length===list.length&&p.o.every((text,i)=>text===list[i]))
+const layout=matching>=0?layouts[matching]:null
+options=layout||shuffle(list.map((text,id)=>({text,id})))
+if(q.parts)layouts[part]=options
 display(true)
 const speech=talking()
 panel.innerHTML=`<div class="row"><span class="tag">Patrol ${run} · Encounter ${n+1} / 10</span><small>${q.id} · ${EXAM.domains.find(d=>d.id===q.d).name}</small></div>
 ${run>1&&n===0?'<p class="tag">Supply run · Recover '+supply(run)+' for Vault 104</p>':''}
 ${brotherhood()&&talking()&&!part?`<div class="feedback"><strong>Brotherhood of Steel · Checkpoint</strong>
 <p>“State your business, Vault Dweller.”</p>
-<p>${run>=2?'Talk your way out for one patrol point and skip this question, or attack and answer correctly to earn armor against your next 10 HP loss.':'Answer below to talk your way out, or attack and answer in V.A.T.S. Free passage and armor unlock on patrol 2.'}</p>
+<p>${run>=2?'Skip without credit, or attack and answer correctly to earn armor against your next hit.':'Answer below to talk your way out, or attack and answer in V.A.T.S. Free passage and armor unlock on patrol 2.'}</p>
 <div class="row"><button id="talk">${run>=2?'Talk your way out · Skip':'Talk your way out'}</button><button id="attack">Attack</button></div></div>`:brotherhood()&&!talking()?'<div class="tag">Brotherhood of Steel · Attack</div>':''}
+${kind===69?'<div class="feedback"><strong>Vault 81 · Speech check</strong><p>A resident stops you at the entrance. Answer her question to get directions to the supply room.</p></div>':''}
 ${kind===23?'<div class="feedback"><strong>Lower your weapon.</strong> A settler guards the only dry road across the marsh. She needs help with a problem at the relay station. Give her the right advice to earn her trust.</div>':''}
 ${q.c?`<details><summary>Case file · ${q.c.title}</summary>${q.c.tabs.map(([k,v])=>'<h3>'+k+'</h3>'+v).join('')}</details>`:''}
 ${q.stem?'<div class="stem">'+q.stem+'</div>':''}
 <div class="question">${q.q}</div>
-${q.parts?`<p>Part ${part+1} of ${q.parts.length} • ${q.parts[part].l}</p>`:''}
-<small>${q.items?'Select '+count()+' actions in order':speech?(count()>1?'Choose '+count()+' replies':'Choose your reply'):count()>1?'Select '+count()+' targets':'Select one numbered target'} · Use 1–${options.length} or click</small>
+${q.parts?`<p>Part ${part+1} of ${q.parts.length} • ${q.parts[part].l}${q.parts.length>1?" · 1 HP per missed part":""}</p>`:''}
+<small>${q.items?'Select '+count()+' actions in order':speech?(count()>1?'Choose '+count()+' replies':'Choose your reply'):count()>1?'Select '+count()+' targets':'Select one numbered target'} · Use 1–${options.length} or click${speech?'':' · ← → Aim'}</small>
 ${options.map((o,i)=>`<button class="choice" data-pick="${i}"><b>${i+1} ${targets[i][0]}</b><span>${o.text}</span></button>`).join('')}
 <div class="row controls"><button id="undo">${part?'Previous part':'Clear'}</button><button class="go" id="fire">${last()?(speech?'Reply':'Fire'):'Next part'} ↵</button></div>`
 if($('talk')){
@@ -472,16 +935,15 @@ if($('talk')){
  $('attack').onclick=()=>{kind=kind===47?48:33;round()}
 }
 $('fire').onclick=fire
-$('undo').onclick=()=>{if(part){part--;answers.pop();round()}else{chosen=[];sync()}}
-document.querySelectorAll('.choice').forEach((b,i)=>{
-const pin=scene.querySelectorAll('.pin')[i]
-if(!pin)return
-b.onmouseenter=b.onfocus=()=>pin.classList.add('hover')
-b.onmouseleave=b.onblur=()=>pin.classList.remove('hover')
+$('undo').onclick=()=>{if(part){part--;answers.pop();queued.pop();round()}else{chosen=[];sync()}}
+if(!speech)document.querySelectorAll('[data-pick]').forEach(b=>{
+ b.onmouseenter=b.onfocus=()=>aim(+b.dataset.pick)
+ b.onmouseleave=b.onblur=()=>aim(-1)
 })
 sync();window.scrollTo(0,0)
 }
 function sync(){
+drawLocks()
 document.querySelectorAll('[data-pick]').forEach(b=>{
 let i=+b.dataset.pick,pos=chosen.indexOf(i)
 b.classList.toggle('active',pos>=0);b.setAttribute('aria-pressed',pos>=0)
@@ -491,6 +953,7 @@ $('fire').disabled=chosen.length!==count()
 }
 function pick(i){
 if(locked||!options[i])return
+if(!talking())aim(i)
 if(chosen.includes(i))chosen=chosen.filter(x=>x!==i)
 else if(count()===1)chosen=[i]
 else if(chosen.length<count())chosen.push(i)
@@ -505,65 +968,84 @@ return q.a===a[0]
 function fire(){
 if(locked||chosen.length!==count())return
 answers.push(...chosen.map(i=>q.items?options[i].text:options[i].id))
-if(!last()){part++;round();return}
+if(!last()){queued.push(chosen[0]);part++;round();return}
 locked=true
 let ok=correct(q,answers),old=hp
 saveResponse()
+recordQuestion(ok)
 streak=ok?streak+1:0;critical=streak>0&&streak%3===0
 if(critical)packs++
 const blocked=!ok&&armor&&run>=2
 if(ok){
  hits++
+ xpAward(25,totalXP())
+ updateBest()
  if(brotherhood()&&!talking()&&run>=2)armor=true
 }else{
  if(blocked)armor=false
- else hp-=10
+ else hp=Math.max(0,hp-damage(q,answers))
  misses.push(q)
+ if(!hp){finish();return}
 }
 const speech=talking()
 display(false,ok?(speech?'safe':'dead'):blocked?'blocked':'hurt',old)
 const key=q.parts?q.parts.map((p,i)=>`<p>${p.l} — ${p.o[answers[i]]===p.o[p.a]?'✓':'You chose '+p.o[answers[i]]+' →'} <strong>${p.o[p.a]}</strong></p>`).join(''):
 `<p>You chose · ${q.items?answers.join(' → '):answers.map(i=>q.o[i]).join(' + ')}</p><strong>Correct · ${solution(q)}</strong>`
-panel.innerHTML=`<div role="status"><div class="tag">Encounter ${n+1} / 10</div><h2>${blocked?'Armor absorbed the hit':speech?(ok?'Safe passage':brotherhood()?'Under fire · −10 HP':'Detour · −10 HP'):ok?(critical?'Critical hit':[34,35].includes(roster[kind][0])?'Path cleared':kind===9?'Boss hit':'Target down'):'−10 HP'}</h2></div>
-${brotherhood()?(ok?(brotherhood()&&talking()?'<p>The guard lets you pass.</p>':armor?'<p>Armor plating recovered. Your next miss costs no HP. It still counts as a missed answer.</p>':'<p>Checkpoint cleared. Armor unlocks on patrol 2.</p>'):'<p>The guard opens fire.</p>'):speech?(ok?'<p>She lowers her rifle and lets you cross. Follow the road to the docks.</p>':'<p>You back away peacefully. Wading through the irradiated shallows costs 10 HP.</p>'):''}
+panel.innerHTML=`<div role="status"><div class="tag">Encounter ${n+1} / 10</div><h2>${blocked?'Armor absorbed the hit':speech?(ok?'Safe passage':brotherhood()?'Under fire · −'+(old-hp)+' HP':'Detour · −'+(old-hp)+' HP'):ok?(critical?'Critical hit':[34,35].includes(roster[kind][0])?'Path cleared':roster[kind][0]===96?'Target hit':[9,61,62,68].includes(kind)?'Boss hit':'Target down'):'−'+(old-hp)+' HP'}</h2></div>
+${brotherhood()?(ok?(brotherhood()&&talking()?'<p>The guard lets you pass.</p>':armor?'<p>Armor plating recovered. Your next miss costs no HP. It still counts as a missed answer.</p>':'<p>Checkpoint cleared. Armor unlocks on patrol 2.</p>'):'<p>The guard opens fire.</p>'):kind===69?(ok?'<p>She points you toward the supply room and waves you through.</p>':'<p>She turns you away. You take a longer route through the maintenance tunnels.</p>'):speech?(ok?'<p>She lowers her rifle and lets you cross. Follow the road to the docks.</p>':'<p>You back away peacefully. You wade through the irradiated shallows.</p>'):''}
 ${critical?'<p class="tag">+1 Stimpak · '+(run<2?'Available on patrol 2':'Open Pip-Boy to heal')+'</p>':''}<div class="feedback"><b>${q.q}</b>${ok?'':key}<p>${q.x||''}</p></div>
-${n===9&&run>=2&&packs&&!bonus&&points()===7?'<p id="rescue" class="tag">One point short. Use a Stimpak in your Pip-Boy before viewing results to reach 8/10.</p>':''}
 ${logEntry.saved?"":"<p role=alert>Browser storage unavailable. This answer has not been saved.</p>"}<button class="go wide" id="next">${n===9?'See results':'Next encounter'} →</button>`
 $('next').onclick=()=>{if(++n===10)finish();else loadQuestion()}
 window.scrollTo(0,0)
 }
 function solution(q){return q.parts?q.parts.map(p=>p.l+' — '+p.o[p.a]).join('<br>'):q.items?q.items.join(' → '):[q.a].flat().map(i=>q.o[i]).join(' + ')}
 function finish(){
-const won=points()>=8
-if(won)scene.innerHTML=`<div class="frame"><img class="return-art" src="vats104/reel/vault-supplies.png" alt="The Vault Dweller walks alone into the desert.">${hud(hp)}</div>`
+locked=true
+const won=hp>0
+const beforeLunch=hp
+if(won)hp=Math.min(10,hp+1)
+if(won)scene.innerHTML=`<div class="frame"><img class="return-art" src="patrol-media/reel/vault-supplies.png" alt="The Vault Dweller walks alone into the desert.">${hud(beforeLunch)}</div>`
 else {
-scene.innerHTML='<div class="frame"><div class="screen memorial"><img src="vats104/reel/game-over.png" alt="A skeleton lies in the desert beneath the sun."></div></div>'
+scene.innerHTML='<div class="frame"><div class="screen memorial"><img src="patrol-media/reel/game-over.png" alt="A skeleton lies in the desert beneath the sun."></div></div>'
 film(scene.querySelector('.memorial'),patrolMode==='marsh'?'wreck':misses.length>=5?'fall2':'fall')
 }
-panel.innerHTML=`<div class="tag">Patrol ${run} · ${banks[bank][0]}</div><h2>${won?'You survived':'Game over'}</h2><p><b>${points()*10}%</b> · ${hits}/${10-evaded} correct${evaded?" + 1 passage point":""}${bonus?" + 1 Stimpak point":""} · ${hp} HP remaining</p>
+panel.innerHTML=`<div class="tag">Patrol ${run} · ${banks[bank][0]}</div><h2>${won?'You survived':'Game over'}</h2><p><b>${Math.round(100*hits/attempted())}%</b> · ${scoreLabel()}${evaded?' · 1 skipped':''} · ${hp}/10 HP</p>
+<div class="tag">Run · ${totalXP()} XP &nbsp; Best · ${bestXP} XP</div>
 ${won?`<div class="dispatch"><div class="tag">Incoming transmission · Vault 104</div><p>“${run===1?'We got your signal.':'The '+supply(run)+' made it through.'} We need you to stay out a little longer. We’re running low on ${supply(run+1)}. Can you bring some back?”</p></div>
-<p>Patrol ${run+1} starts at full health with 10 more questions. Keep your level, XP, streak and ${packs} Stimpak${packs===1?'':'s'}. You need 8 points. Your first Stimpak can add 1.${['mixed','bunker'].includes(patrolMode)?" At the Brotherhood checkpoint, skip one question for a point or fight for armor.":""}</p>
-<button class="go wide" id="continue">Continue patrol →</button>`:'<p>The dust settles over your last transmission. You needed 8 points to survive.</p>'}
+<div class="lunch"><span><img src="patrol-media/reel/caravan.png" alt=""></span><div><strong>Caravan lunch · ${hp>beforeLunch?'+1 HP':'Full health'}</strong><br>Patrol ${run+1} starts with ${hp}/10 HP and ${packs} Stimpak${packs===1?'':'s'}. Carrying ${colas} Nuka-Cola.</div></div>
+
+<button class="go wide" id="continue">Continue patrol →</button>`:'<p>The dust settles over your last transmission. You ran out of HP on encounter '+(n+1)+'.</p>'}
 <div class="row"><button class="${won?'':'go'}" id="again">${won?'Start over':'Play again'}</button><button id="change">Change bank</button></div>
 <p>${logEntry.saved?'<a href="'+progressURL+'">Review answers in Progress →</a>':'Browser storage unavailable. Review your answers here.'}</p>
-${misses.length?'<h3>Missed questions</h3>':''}${misses.map(m=>`<details><summary>${m.id} · ${m.q}</summary><p>${solution(m)}</p>${m.x||''}</details>`).join('')}`
-if(won)$('continue').onclick=continuePatrol;
+${won&&misses.length?'<h3>Missed questions</h3>':''}${(won?misses:[]).map(m=>`<details><summary>${m.id} · ${m.q}</summary><p>${solution(m)}</p>${m.x||''}</details>`).join('')}`
+if(won){
+ $('continue').onclick=continuePatrol
+ const screen=document.createElement('div')
+ screen.className='screen'
+ const art=scene.querySelector('.return-art')
+ art.replaceWith(screen)
+ consume(screen,false,beforeLunch,()=>screen.replaceWith(art))
+}
+else if(journal.missed.length)$('again').parentElement.insertAdjacentHTML('beforebegin',scrounge())
 $('again').onclick=start;$('change').onclick=lobby;window.scrollTo(0,0)
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){pick(+b.dataset.pick);b.blur()}})
 document.addEventListener('keydown',e=>{
 if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&$('device')){$('device').open?$('close').click():$('stat').click();return}
 if($('device')?.open||locked||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+if(['ArrowLeft','ArrowRight'].includes(e.key)&&!talking()&&options?.length&&!e.target.closest('select,input,textarea')){
+ const current=document.querySelector('.choice.hover')?.dataset.pick
+ const dir=e.key==='ArrowRight'?1:-1
+ const index=current==null?(dir>0?0:options.length-1):(+current+dir+options.length)%options.length
+ e.preventDefault()
+ document.querySelectorAll('.choice')[index]?.focus()
+ aim(index)
+ return
+}
 if(/^[1-6]$/.test(e.key))pick(+e.key-1)
 if(e.key==='Enter'&&!e.target.closest('button,summary,a')){e.preventDefault();fire()}
 })
 $('reset').onclick=lobby
-if(location.search!=='?desk'){$('back').href='Review.html';$('back').textContent='← REVIEW'}
+if(workspace){$('back').href=reviewURL;$('back').textContent='← REVIEW'}
 lobby()
 </script></body></html>
-
-
-
-
-
-
