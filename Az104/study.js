@@ -39,7 +39,7 @@ const S = {
 
 };
 function defaultData(){ return { v:1, exam:EXAM_CODE, planStart: iso(todayISO()), examDate: iso(addDays(todayISO(), 21)), q:{}, attempts:[], plan:{}, flags:[], hooks:{}, updatedAt:0 }; }
-function rebuildMap(){ S.qmap = {}; EXAM.questions.forEach(q=>S.qmap[q.id]=q); }
+function rebuildMap(){ S.qmap = {}; EXAM.questions.forEach(q=>S.qmap[q.id]=q); patrolChallenges.flat().forEach(q=>S.qmap[q.id]=q); }
 const Qget = id => S.qmap[id];
 
 // ---------- persistence ----------

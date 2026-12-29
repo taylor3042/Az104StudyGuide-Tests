@@ -127,14 +127,18 @@ h1{color:#e9e3bd;text-shadow:0 4px #625d40;letter-spacing:.01em}
 .screen .pin.hover{background:#afff83;color:#081508;text-shadow:none}
 .screen:has(.scanner image) .pin{width:6.1cqw;height:5cqw;min-width:19px;min-height:16px;font-size:clamp(12px,3cqw,20px)}
 .scanner .lit:has(image){opacity:1}
-.choice.hover,.choice.hover b{background:#afff83;color:#091c10}
+.choice b{background:transparent}
 .studyRow{padding:5px 0 12px;border-bottom:1px solid #425740}
 .studyRow summary{cursor:pointer;line-height:1.5}
 .studyRow label:has(:checked){color:var(--lime)}
-#xpAward{position:fixed;top:12%;left:5%;width:min(310px,74vw);padding:12px 16px;background:#011807e8;color:#77ff56;z-index:50;font:bold 20px Consolas,monospace;text-shadow:0 0 8px #52fc48;pointer-events:none}
-#xpAward div,.xpTrack{border:1px solid var(--lime);margin-top:8px;height:8px}
-#xpAward i,.xpTrack i{display:block;background:var(--lime);height:100%;box-shadow:0 0 6px #54fb54}
-.xpTrack{height:4px;opacity:.8}
+#xpAward{color:var(--lime);font:bold clamp(14px,2vw,18px) Consolas,monospace;text-shadow:0 0 6px #52fc4855;pointer-events:none;animation:xpOut 5s ease-out both}
+.xpLine{display:flex;justify-content:space-between;gap:5px;padding:12px 0 6px}
+.xpTrack{border-inline:2px solid currentColor;border-bottom:1px solid currentColor;height:15px;background:#22442b;padding:0 2px 2px}
+.xpTrack i{display:block;background:currentColor;height:100%;box-shadow:0 0 6px #54fb5466}
+.xpGain{text-align:center;font-size:clamp(24px,3vw,34px);line-height:1.15;margin-top:8px}
+.xpGain.leveled{color:#ffe299}
+@keyframes xpOut{0%{opacity:0}4%,90%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#xpAward{animation:none}}
 .food{position:absolute;inset:0;z-index:5;pointer-events:none;color:#61ff48;font:bold 2.1cqw/1.25 Consolas,monospace;text-shadow:0 0 4px #36a23a}
 .food>*{position:absolute}
 .food b{left:20%;top:26%;background:#68ef48;color:#112409;width:26%;padding:.5%}
@@ -143,10 +147,27 @@ h1{color:#e9e3bd;text-shadow:0 4px #625d40;letter-spacing:.01em}
 .food footer{left:21%;top:69%;width:40%;text-align:center}
 .food em{bottom:2%;text-align:center;width:100%;left:0}
 
+
+.bank-note{display:block;margin:4px 0 15px;color:#b4d5b0}
+#epilogue{width:min(96vw,940px);max-height:94dvh;overflow:auto;padding:0;border:1px solid #bdbeb1;background:#090c0b;color:#f6f1dd;box-shadow:0 16px 90px #000}
+#epilogue::backdrop{background:#020504eb}
+#epilogue img{display:block;width:100%;max-height:54dvh;object-fit:contain;background:black}
+#epilogue section{padding:clamp(16px,3vw,30px);text-align:center}
+#epilogue blockquote{font:italic clamp(19px,2.6vw,29px)/1.35 Georgia,serif;margin:14px auto;max-width:700px}
+#epilogue small{display:block;color:#bcbcb0;margin:16px auto}
+#epilogue button{min-width:180px}
+@media(prefers-reduced-motion:no-preference){#epilogue[open]{animation:returnHome .65s ease-out} @keyframes returnHome{from{opacity:0}to{opacity:1}}}
 </style></head><body><main>
 <nav><a href="index.html#practice" id="back">← STUDY DESK</a><span>AZ-104 // FALLOUT // V.A.T.S.</span><button id="reset">New patrol</button></nav>
 <div class="grid"><aside id="scene"></aside><article id="panel"></article></div>
-</main><script src="bank.js"></script><script>
+</main>
+<dialog id="epilogue" aria-labelledby="endingTitle">
+ <img src="patrol-media/reel/bank-complete.png" alt="A lone traveler and a dog follow a road through the wasteland.">
+ <section><div id="endingTitle" class="tag"></div>
+ <blockquote>“War never changes. But tonight, for the first time in years, every window in the valley has a light in it. You did that.”</blockquote>
+ <small id="endingStats"></small>
+ <form method="dialog"><button class="go" id="road" autofocus>Continue</button></form></section>
+</dialog><script src="bank.js"></script><script src="challenge-banks.js"></script><script>
 const $=id=>document.getElementById(id), scene=$('scene'),panel=$('panel')
 const roster=[
 [19,'Deathclaw','Head|R. arm|L. arm|Torso|R. leg|L. leg',53,31,37,69,82,67,58,51,53,78,65,85],
@@ -260,7 +281,22 @@ const roster=[
 [125,"Legendary Venomous Angler","Head|R. arm|L. arm|Torso|R. leg|L. leg",52.7,50.7,41.5,45.2,62.9,48.9,51.7,36.3,42.3,60.7,59,63.3],
 [126,"Gulper","Head|L. arm|R. arm|Torso|Leg|Tail",68.1,37.8,62.3,47.4,53.8,31.9,54.2,45.2,49.8,64.4,32.1,60.7],
 [127,"Gulper","Head|R. arm|L. arm|Torso|R. leg|L. leg",41.9,45.9,36.7,33.7,53.3,38.1,45,30.4,44.8,59.3,55.8,51.1],
-[128,"Enclave Soldier","Head|R. arm|L. arm|Torso|R. leg|L. leg",50,16.7,42.9,26.3,58.8,26.7,50.4,36.3,43.3,53.7,54.6,55.9]
+[128,"Enclave Soldier","Head|R. arm|L. arm|Torso|R. leg|L. leg",50,16.7,42.9,26.3,58.8,26.7,50.4,36.3,43.3,53.7,54.6,55.9],
+[129,"Servomech Eyebot","Antenna|R. casing|L. casing|Body|Emitter|Stabilizer",53.5,34.4,47.3,49.6,60.6,49.6,54,53,49.8,65.6,56.5,67],
+[130,"Servomech Eyebot","Antenna|R. casing|L. casing|Body|Emitter|Stabilizer",43.8,40,34.4,54.8,49,51.9,41.9,55.6,53.8,60.7,43.5,69.3],
+[131,"Assaultron","Head|R. arm|L. arm|Torso|R. leg|L. leg",45.8,21.9,41,36.7,56.5,36.7,48.1,42.6,44.6,61.9,51.9,63],
+[132,"Gunner Conscript","Head|R. arm|L. arm|Torso|R. leg|L. leg",51,21.9,45.2,35.6,56.5,31.9,51.5,39.3,48.1,61.1,55.2,61.9],
+[133,"Gunner Conscript","Head|R. arm|L. arm|Torso|R. leg|L. leg",50.2,20.4,42.9,34.4,55.4,29.6,50.4,39.6,45.2,61.1,55.2,63.3],
+[134,"Machinegun Turret Mk I","Housing|R. motor|L. motor|Barrel|Support|Base",49.8,30,42.1,42.2,57.7,42.2,49.6,41.5,46,51.9,52.9,53.3],
+[135,"Gunner","Head|R. arm|L. arm|Torso|R. leg|L. leg",51.7,19.6,45.2,31.1,57.9,33,51.7,38.9,46.9,59.6,54,60.7],
+[136,"Gunner Conscript","Head|R. arm|L. arm|Torso|R. leg|L. leg",50.4,19.6,43.8,33,57.1,38.9,49.8,38.5,45,59.6,53.3,62.2],
+[137,"Gunner Mr. Gutsy","Body|R. eye|L. eye|Thruster|Gun|Mid arm",49,32.2,40,26.3,57.7,26.3,49,43,48.1,60.7,56.5,57.4],
+[138,"Integrated Robobrain · Facility","Brain dome|R. arm|L. arm|Torso|Chassis|Tread",42.3,19.3,35.4,40,57.5,37,44.6,33.3,41,52.6,50.8,64.4],
+[139,"Integrated Robobrain · Courtyard","Brain dome|R. arm|L. arm|Torso|R. tread|L. tread",50.6,18.9,41.3,34.8,63.1,35.2,50.8,32.6,44.4,57,56.9,57],
+[140,"Cybermech Eyebot · Facility","Antenna|R. casing|L. casing|Body|Laser|Receiver",49.8,40,42.3,56.7,56.9,57,49.6,55.2,49.2,70,43.8,47.4],
+[141,"Integrated Tankbot","Sensor|R. arm|L. arm|Torso|Back leg|Front leg",50.6,21.1,34.2,34.4,63.5,28.9,53.1,39.3,38.1,62.2,58.8,60.7],
+[142,"Servomech Scrapbot","Head|R. arm|L. arm|Torso|R. claw|L. claw",49.8,33,41.3,47.8,61,47.4,50.8,47,36.5,56.7,67.3,56.7],
+[143,"Cybermech Eyebot · Street","Antenna|R. casing|L. casing|Body|Laser|Receiver",52.7,38.5,47.5,50.4,59.8,51.9,53.3,53,53.5,64.8,46.9,41.9]
 ]
 let targets,streak,critical,order,queued=[],layouts=[]
 // Coordinates in the 240 × 135 reference frame. Each row follows the six
@@ -492,7 +528,7 @@ function showWrist(box,special,transition='',interactive=true){
  wristClip(box,transition,ready)
 }
 function hud(old){
-return `<div class="dial"><div class="meter ${hp<=4?'warn':''}"><div class="row"><span>HP ${hp}/10</span><span>LV ${level()} · ${totalXP()} XP</span><span>CRIT ${streak%3}/3</span></div>${armor?'<div>◆ ARMOR · Blocks the next hit</div>':''}<div class="track"><div class="hp" style="--old:${old*10}%;width:${hp*10}%"></div></div><div class="xpTrack" title="XP to next level"><i style="width:${totalXP()%100}%"></i></div></div></div>`
+return `<div class="dial"><div class="meter ${hp<=4?'warn':''}"><div class="row"><span>HP ${hp}/10</span><span>LV ${level()} · ${totalXP()} XP</span><span>CRIT ${streak%3}/3</span></div>${armor?'<div>◆ ARMOR · Blocks the next hit</div>':''}<div class="track"><div class="hp" style="--old:${old*10}%;width:${hp*10}%"></div></div></div></div>`
 }
 function display(pins=false,result='',old=hp){
 const [id,name,parts,...coords]=roster[kind]
@@ -679,8 +715,27 @@ const all=[...EXAM.questions,...EXAM.cases.flatMap(c=>c.qs.map(q=>({...q,c,d:EXA
 const banks=[['All questions',all],...EXAM.domains.map(d=>[d.name,all.filter(q=>q.d===d.id)]),...EXAM.practiceForms.map((ids,i)=>['Local test '+(i+1),all.filter(q=>ids.includes(q.id))]),['Case studies',all.filter(q=>q.c)]]
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){let r=Math.floor(Math.random()*(j+1));[a[r],a[j]]=[a[j],a[r]]}return a}
 let patrolMode="mixed",bank=0,deck=[],n,hits,hp,q,part,answers,options,chosen,locked,misses,kind
+const challengeStart=banks.length
+patrolChallenges.forEach((group,i)=>banks.push(['Challenge Run '+(i+1),group]))
+const challengeBank=i=>patrolChallenges.includes(banks[i]?.[1])
+function bankProgress(i){
+ const [name,pool]=banks[i],since=journal.cycles?.[name]||0
+ return pool.filter(item=>journal.seen[item.id]>since).length
+}
+let completedBank=null
+function showEnding(resume){
+ if(!completedBank){resume();return}
+ const [name,pool]=completedBank
+ completedBank=null
+ const dialog=$('epilogue')
+ $('endingTitle').textContent=name+' · Bank complete'
+ $('endingStats').textContent=pool.length+' of '+pool.length+' questions answered · '+totalXP()+' XP this run · '+hp+'/10 HP'
+ $('road').textContent=!hp?'See results':n===9?'Return to Vault 104':'Continue patrol'
+ dialog.onclose=()=>{dialog.onclose=null;resume()}
+ dialog.showModal()
+}
 const studyKey='az104.vault104.journal.v1'
-const byId=new Map(all.map(item=>[String(item.id),item]))
+const byId=new Map([...all,...patrolChallenges.flat()].map(item=>[String(item.id),item]))
 function loadJournal(){
  const data={seen:{},missed:[],claimed:[],pending:0}
  try{
@@ -722,7 +777,10 @@ function recordQuestion(ok){
  journal.seen[id]=journal.last
  const cycles=journal.cycles??={}
  for(const [name,pool] of banks){
-  if(pool.length&&pool.every(item=>journal.seen[item.id]>(cycles[name]||0)))cycles[name]=journal.last
+  if(pool.length&&pool.every(item=>journal.seen[item.id]>(cycles[name]||0))){
+   cycles[name]=journal.last
+   if(pool===banks[bank][1])completedBank=banks[bank]
+  }
  }
  if(!ok&&!journal.missed.includes(id))journal.missed.push(id)
  persist()
@@ -771,21 +829,64 @@ document.addEventListener('change',e=>{
   scene.querySelector('.dial').outerHTML=hud(hp)
   $('device').querySelector('small').textContent='PIP-BOY · LV '+level()+' · '+totalXP()+' XP'
  }
- if(earned)xpAward(12.5,journal.pending*12.5)
+ if(earned)xpAward(12.5,journal.pending*12.5,box.closest('.studyRow'))
 })
-const chime=new Audio('patrol-media/reel/xp.mp3')
-function xpAward(amount,total){
+const chime=new Audio('patrol-media/reel/xp.mp3?v=4a802544')
+function xpAward(amount,total,host=scene.querySelector('.meter')){
  chime.currentTime=0
  chime.play().catch(()=>{})
  $('xpAward')?.remove()
  const notice=document.createElement('div')
  notice.id='xpAward'
- notice.setAttribute('role','status')
  const before=(total-amount)%100,after=total%100,up=before+amount>=100
- notice.innerHTML='<b>+'+amount+' XP</b> &nbsp; '+(up?'★ LEVEL UP · ':'LV ')+(1+Math.floor(total/100))+'<div><i style="width:'+after+'%"></i></div>'
- document.body.append(notice)
- if(motion())notice.querySelector('i').animate(up?[{width:before+'%'},{width:'100%',offset:.6},{width:'0%',offset:.61},{width:after+'%'}]:[{width:before+'%'},{width:after+'%'}],1000)
- setTimeout(()=>notice.remove(),2200)
+ const levelNow=1+Math.floor(total/100)
+ const gain='+'+amount+' XP'
+ notice.innerHTML='<div class="xpLine"><span></span><span></span><span></span></div>'+
+  '<div class="xpTrack" role="progressbar" aria-label="XP toward next level" aria-valuemin="0" aria-valuemax="100"><i></i></div>'+
+  '<div class="xpGain" role="status">'+gain+'</div>'
+ host.append(notice)
+ setTimeout(()=>notice.remove(),5000)
+ const [line,track,reward]=notice.children
+ function draw(value,lv,leveled=false){
+  track.firstElementChild.style.width=value+'%'
+  track.setAttribute('aria-valuenow',value)
+  line.children[0].textContent='LV '+lv
+  line.children[1].textContent=value+' / 100 XP'
+  line.children[2].textContent='LV '+(lv+1)
+  if(leveled&&!reward.classList.contains('leveled')){
+   reward.classList.add('leveled')
+   reward.textContent='★ LV '+levelNow+' · '+gain
+  }
+ }
+ if(!motion()){
+  if(up&&after===0)draw(100,levelNow-1,true)
+  else draw(after,levelNow,up)
+  return
+ }
+ const start=performance.now()
+ const ease=t=>1-(1-Math.min(1,t))**3
+ function frame(now){
+  if(!notice.isConnected)return
+  const elapsed=Math.max(0,now-start)
+  if(up&&elapsed<850){
+   draw(Math.floor((before+(100-before)*ease(elapsed/850))*2)/2,levelNow-1)
+  }else if(up&&(after===0||elapsed<1850)){
+   // Exact milestones stay full until the award fades.
+   draw(100,levelNow-1,true)
+   if(after===0)return
+  }else{
+   const from=up?0:before
+   const t=up?(elapsed-1850)/800:elapsed/950
+   if(up&&!track.dataset.advanced){
+    track.dataset.advanced='true'
+    for(const node of [line,track])node.animate([{transform:'translateX(10px)',opacity:.25},{transform:'translateX(0)',opacity:1}],280)
+   }
+   draw(Math.round((from+(after-from)*ease(t))*2)/2,levelNow,up)
+   if(t>=1)return
+  }
+  requestAnimationFrame(frame)
+ }
+ frame(start)
 }
 function consume(view,drink,old,done){
  view.replaceChildren()
@@ -796,6 +897,7 @@ function consume(view,drink,old,done){
 }
 
 function lobby(){
+completedBank=null
 run=1;priorHits=0;armor=false;evaded=0;misses=[]
 locked=true;packs=0;streak=0;hits=0;hp=10;studyBonus=0;updateBest();kind=0;colas=journal.pending;studyBonus=colas*12.5;display();$('reset').hidden=true
 scene.insertAdjacentHTML('beforeend',scrounge())
@@ -805,12 +907,22 @@ panel.innerHTML=`<div class="tag">V.A.T.S. &nbsp; / &nbsp; Vault 104</div><h1>Fa
 <p class="tag">Personal best · ${bestXP} XP</p>
 <p>Start with <b>10 HP</b>. A miss costs 2 HP, or 1 HP per wrong part on multipart questions. At zero HP your run ends. Survive ten encounters for a caravan lunch (+1 HP). Your health carries over.</p>
 <p>Each correct answer earns 25 XP. Three in a row earn a Stimpak. From patrol 2, press P to restore up to 2 HP per dose. Only answers count toward your quiz score.</p>
-<label class="tag" for="bank">Question bank</label><select id="bank">${banks.map(([label,pool],i)=>`<option value="${i}" ${i==bank?'selected':''}>${label} (${pool.length})</option>`).join('')}</select>
-<label class="tag" for="enemies">Encounters</label><select id="enemies"><option value="mixed">Mixed patrol · Random enemies &amp; bosses</option><option value="vault" ${patrolMode==="vault"?"selected":""}>Vault 81 · Residents, Security &amp; Ghouls</option><option value="rust" ${patrolMode==="rust"?"selected":""}>Rust Devil Patrol · Robots &amp; Behemoths</option><option value="ruins" ${patrolMode==="ruins"?"selected":""}>Ruins Patrol · Glowing Radroach, Raiders &amp; Ghouls</option><option value="bunker" ${patrolMode==="bunker"?"selected":""}>Bunker Patrol · Radroaches, Raiders &amp; Brotherhood</option><option value="synth" ${patrolMode==="synth"?"selected":""}>Synth Patrol · All five Synth types</option><option value="marsh" ${patrolMode==="marsh"?"selected":""}>Marsh Patrol · Mirelurks, checkpoint &amp; Queen</option><option value="reel" ${patrolMode==="reel"?"selected":""}>Robots &amp; Ghouls · 10 encounters</option></select>
+<label class="tag" for="bank">Question bank</label><select id="bank">${[0,challengeStart,challengeStart+1,...banks.slice(1,challengeStart).map((_,i)=>i+1)].map(i=>{const [label,pool]=banks[i];return `<option value="${i}" ${i==bank?'selected':''}>${label} (${pool.length})</option>`}).join('')}</select><small class="bank-note" id="bankNote" aria-live="polite"></small>
+<label class="tag" for="enemies">Encounters</label><select id="enemies"><option value="mixed">Mixed patrol · Random enemies &amp; bosses</option><option value="robobrains" ${patrolMode==="robobrains"?"selected":""}>Robobrain Patrol · Both Robobrains &amp; Tankbot</option><option value="gunners" ${patrolMode==="gunners"?"selected":""}>Gunners &amp; Rogue Robots · 10 encounters</option><option value="vault" ${patrolMode==="vault"?"selected":""}>Vault 81 · Residents, Security &amp; Ghouls</option><option value="rust" ${patrolMode==="rust"?"selected":""}>Rust Devil Patrol · Robots &amp; Behemoths</option><option value="ruins" ${patrolMode==="ruins"?"selected":""}>Ruins Patrol · Glowing Radroach, Raiders &amp; Ghouls</option><option value="bunker" ${patrolMode==="bunker"?"selected":""}>Bunker Patrol · Radroaches, Raiders &amp; Brotherhood</option><option value="synth" ${patrolMode==="synth"?"selected":""}>Synth Patrol · All five Synth types</option><option value="marsh" ${patrolMode==="marsh"?"selected":""}>Marsh Patrol · Mirelurks, checkpoint &amp; Queen</option><option value="reel" ${patrolMode==="reel"?"selected":""}>Robots &amp; Ghouls · 10 encounters</option></select>
 <button class="go wide" id="start">Start patrol →</button><small>Answers save to <a href="${progressURL}" target="_blank" rel="noopener">Progress ↗</a> in this browser</small>`
+$('bank').onchange=()=>{
+ const i=+$('bank').value,challenge=challengeBank(i)
+ $('enemies').disabled=challenge
+ if(challenge)$('enemies').value='mixed'
+ else $('enemies').value=patrolMode
+ $('bankNote').textContent=bankProgress(i)+' / '+banks[i][1].length+' answered this cycle'+(challenge?' · 10 per patrol · Mixed enemies and bosses':'')
+}
+$('bank').onchange()
 $('start').onclick=()=>{bank=+$('bank').value;patrolMode=$('enemies').value;start()}
 }
 function start(){
+ completedBank=null
+ if(challengeBank(bank))patrolMode="mixed"
  firstAnswer=true;colas=journal.pending;studyBonus=colas*12.5;hits=0
  hp=10
  packs=streak=priorHits=0
@@ -839,12 +951,12 @@ function saveResponse(){
 // Prefer variants that didn't appear on the previous patrol.
 function mixedPatrol(previous=[]){
  const families=[
-  [0],[2,79,81,94],[78],[80],[83,84,85,97,98],[99],[101],[102,105,111],[103],[106],[109,110],[43,44,45,46,51],[4],[26],[6,57,75],[5,7,72],[8],[10],[3,11,76],
+  [0],[2,79,81,94],[78],[80],[83,84,85,97,98],[99],[101],[102,105,111],[103],[106],[109,110],[43,44,45,46,51],[4],[26,115,116,118,119],[112,113,123,126],[121,122],[125],[6,57,75,120],[5,7,72,117],[8],[10],[3,11,76],
   [1,12,13,14,15,16,17,18,52,53,54,55,63,64,65,91],[90,92,93,95,96],[66],[67,68],[20,87],[21,22,30,86,88],[24,39],[70,71],[25],[27,89],
-  [28,56,77],[34,35,36,38],[40,41,42,49,50],[58,59,73,74]
+  [28,56,77,114],[34,35,36,38],[40,41,42,49,50],[58,59,73,74]
  ]
  const queen=roster.findIndex(([id])=>id===43)
- const bosses=[[9,61,62],[19,100],[104],[107],[108],[queen],[31],[37],[60],[82]]
+ const bosses=[[124],[9,61,62],[19,100],[104],[107],[108],[queen],[31],[37],[60],[82]]
  const fresh=group=>group.filter(i=>!previous.includes(i))
  const pickFrom=group=>shuffle(fresh(group).length?fresh(group):group)[0]
  const checkpoint=Math.random()<0.5
@@ -859,7 +971,8 @@ function mixedPatrol(previous=[]){
  return lineup
 }
 function beginLeg(){
- const routeName={mixed:'Mixed',vault:'Vault 81',rust:'Rust Devil',ruins:'Ruins',bunker:'Bunker',synth:'Synth',reel:'Robots & Ghouls',marsh:'Marsh'}[patrolMode]
+ if(challengeBank(bank))patrolMode="mixed"
+ const routeName={robobrains:'Robobrain Patrol',gunners:'Gunners & Rogue Robots',mixed:'Mixed',vault:'Vault 81',rust:'Rust Devil',ruins:'Ruins',bunker:'Bunker',synth:'Synth',reel:'Robots & Ghouls',marsh:'Marsh'}[patrolMode]
  logEntry={ts:Math.max(Date.now(),(logEntry?.ts||0)+1),title:'Vault 104 · '+routeName+' patrol '+run+' · '+banks[bank][0],answers:{}}
 
 const robots=[6,11,28], families=[[1,18,64],[12,13],[14,15,16,63],[17,65,91],[90,92,93],[95,96]]
@@ -868,7 +981,15 @@ const synths=[34,35,36,37,38]
 const streetGhouls=shuffle([52,53,54,55,90,91,92,93,95,96])
 const behemoth=run%2?61:62
 // A supply run through the outskirts, a resident's checkpoint, then the vault.
-order=patrolMode==='vault'
+// Alternate the two Eyebot angles between the opening and closing stretches.
+const eyebots=shuffle([112,113])
+const brains=shuffle([121,122])
+const cybermechs=shuffle([123,126])
+order=patrolMode==='robobrains'
+ ? [brains[0],...shuffle([cybermechs[0],125,114,117]),brains[1],...shuffle([cybermechs[1],120,shuffle([3,11,76])[0]]),124]
+ : patrolMode==='gunners'
+ ? [eyebots[0],...shuffle([115,117,118]),114,...shuffle([26,116,119]),eyebots[1],120]
+ : patrolMode==='vault'
  ? [...shuffle([63,64,65,shuffle(robots)[0]]),69,...shuffle([66,67,7,shuffle(synths)[0]]),68]
  : patrolMode==='rust'
  ? [...shuffle([56,57,58,59,...robots,7]),60,behemoth]
@@ -898,6 +1019,10 @@ function evadeCheckpoint(){
  if(locked||!brotherhood()||!talking()||run<2||part||evaded)return
  locked=true
  evaded=1
+ // Before reusing any old questions, give a skipped final question another encounter.
+ const since=journal.cycles?.[banks[bank][0]]||0
+ const refill=deck.findIndex((item,i)=>i>n&&journal.seen[item.id]>since)
+ if(refill!==-1)deck[refill]=q
  critical=false
 
  display(false,'evaded')
@@ -915,7 +1040,7 @@ options=layout||shuffle(list.map((text,id)=>({text,id})))
 if(q.parts)layouts[part]=options
 display(true)
 const speech=talking()
-panel.innerHTML=`<div class="row"><span class="tag">Patrol ${run} · Encounter ${n+1} / 10</span><small>${q.id} · ${EXAM.domains.find(d=>d.id===q.d).name}</small></div>
+panel.innerHTML=`<div class="row"><span class="tag">${challengeBank(bank)?banks[bank][0]+' · ':''}Patrol ${run} · Encounter ${n+1} / 10</span><small>${q.id} · ${EXAM.domains.find(d=>d.id===q.d).name}</small></div>
 ${run>1&&n===0?'<p class="tag">Supply run · Recover '+supply(run)+' for Vault 104</p>':''}
 ${brotherhood()&&talking()&&!part?`<div class="feedback"><strong>Brotherhood of Steel · Checkpoint</strong>
 <p>“State your business, Vault Dweller.”</p>
@@ -978,24 +1103,25 @@ if(critical)packs++
 const blocked=!ok&&armor&&run>=2
 if(ok){
  hits++
- xpAward(25,totalXP())
  updateBest()
  if(brotherhood()&&!talking()&&run>=2)armor=true
 }else{
  if(blocked)armor=false
  else hp=Math.max(0,hp-damage(q,answers))
  misses.push(q)
- if(!hp){finish();return}
+ if(!hp){showEnding(finish);return}
 }
 const speech=talking()
 display(false,ok?(speech?'safe':'dead'):blocked?'blocked':'hurt',old)
+if(ok)xpAward(25,totalXP())
 const key=q.parts?q.parts.map((p,i)=>`<p>${p.l} — ${p.o[answers[i]]===p.o[p.a]?'✓':'You chose '+p.o[answers[i]]+' →'} <strong>${p.o[p.a]}</strong></p>`).join(''):
 `<p>You chose · ${q.items?answers.join(' → '):answers.map(i=>q.o[i]).join(' + ')}</p><strong>Correct · ${solution(q)}</strong>`
 panel.innerHTML=`<div role="status"><div class="tag">Encounter ${n+1} / 10</div><h2>${blocked?'Armor absorbed the hit':speech?(ok?'Safe passage':brotherhood()?'Under fire · −'+(old-hp)+' HP':'Detour · −'+(old-hp)+' HP'):ok?(critical?'Critical hit':[34,35].includes(roster[kind][0])?'Path cleared':roster[kind][0]===96?'Target hit':[9,61,62,68].includes(kind)?'Boss hit':'Target down'):'−'+(old-hp)+' HP'}</h2></div>
 ${brotherhood()?(ok?(brotherhood()&&talking()?'<p>The guard lets you pass.</p>':armor?'<p>Armor plating recovered. Your next miss costs no HP. It still counts as a missed answer.</p>':'<p>Checkpoint cleared. Armor unlocks on patrol 2.</p>'):'<p>The guard opens fire.</p>'):kind===69?(ok?'<p>She points you toward the supply room and waves you through.</p>':'<p>She turns you away. You take a longer route through the maintenance tunnels.</p>'):speech?(ok?'<p>She lowers her rifle and lets you cross. Follow the road to the docks.</p>':'<p>You back away peacefully. You wade through the irradiated shallows.</p>'):''}
 ${critical?'<p class="tag">+1 Stimpak · '+(run<2?'Available on patrol 2':'Open Pip-Boy to heal')+'</p>':''}<div class="feedback"><b>${q.q}</b>${ok?'':key}<p>${q.x||''}</p></div>
 ${logEntry.saved?"":"<p role=alert>Browser storage unavailable. This answer has not been saved.</p>"}<button class="go wide" id="next">${n===9?'See results':'Next encounter'} →</button>`
-$('next').onclick=()=>{if(++n===10)finish();else loadQuestion()}
+if(completedBank)$('next').textContent='Bank complete · See ending →'
+$('next').onclick=()=>showEnding(()=>{if(++n===10)finish();else loadQuestion()})
 window.scrollTo(0,0)
 }
 function solution(q){return q.parts?q.parts.map(p=>p.l+' — '+p.o[p.a]).join('<br>'):q.items?q.items.join(' → '):[q.a].flat().map(i=>q.o[i]).join(' + ')}
@@ -1031,6 +1157,7 @@ $('again').onclick=start;$('change').onclick=lobby;window.scrollTo(0,0)
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){pick(+b.dataset.pick);b.blur()}})
 document.addEventListener('keydown',e=>{
+if($('epilogue').open)return
 if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&$('device')){$('device').open?$('close').click():$('stat').click();return}
 if($('device')?.open||locked||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
 if(['ArrowLeft','ArrowRight'].includes(e.key)&&!talking()&&options?.length&&!e.target.closest('select,input,textarea')){
