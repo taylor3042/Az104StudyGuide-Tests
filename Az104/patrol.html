@@ -157,6 +157,11 @@ h1{color:#e9e3bd;text-shadow:0 4px #625d40;letter-spacing:.01em}
 #epilogue small{display:block;color:#bcbcb0;margin:16px auto}
 #epilogue button{min-width:180px}
 @media(prefers-reduced-motion:no-preference){#epilogue[open]{animation:returnHome .65s ease-out} @keyframes returnHome{from{opacity:0}to{opacity:1}}}
+
+.fuse{position:sticky;top:4px;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:12px 15px;background:#261e0e;border:1px solid currentColor;color:var(--gold);font:bold 15px/1.35 Consolas,monospace}
+.fuse small{display:block;color:inherit;font-weight:normal}
+.fuse time{font-size:26px;white-space:nowrap}
+.fuse.urgent{background:#310f0b;color:#ff9178}
 </style></head><body><main>
 <nav><a href="index.html#practice" id="back">← STUDY DESK</a><span>AZ-104 // FALLOUT // V.A.T.S.</span><button id="reset">New patrol</button></nav>
 <div class="grid"><aside id="scene"></aside><article id="panel"></article></div>
@@ -239,7 +244,7 @@ const roster=[
 [80,'Vault Resident','Head|R. arm|L. arm|Torso|R. leg|L. leg',56,21,64,27,61,39,51,38,47,69,55,59],
 [81,'Vault Security','Helmet|R. arm|L. arm|Chest|R. leg|L. leg',49,20,42,33,57,38,49,40,44,59,52,64],
 [82,'Officer Edwards','Helmet|R. arm|L. arm|Chest|R. leg|L. leg',51,22,44,33,58,39,51,40,46,62,54,64],
-[83,'Vault 81 Resident','Reply|Reply|Reply|Reply|Reply|Reply'],
+[83,'Vault 81 Overseer','Reply|Reply|Reply|Reply|Reply|Reply'],
 [84,'Bloodbug · Lakeside','Head|R. wing|L. wing|Torso|Forelegs|Hind legs',37,50,39,31,49,31,46,52,41,66,57,67],
 [85,'Bloodbug · Road','Head|R. wing|L. wing|Blood sac|R. legs|L. legs',49,23,40,34,58,34,49,44,43,61,55,61],
 [88,"Machinegun Turret Mk I","Body|R. motor|L. motor|Barrel|Support|Base",50.2,34.8,41.9,46.7,58.7,46.7,50.2,46.7,50.2,59.3,50.2,72.6],
@@ -296,8 +301,30 @@ const roster=[
 [140,"Cybermech Eyebot · Facility","Antenna|R. casing|L. casing|Body|Laser|Receiver",49.8,40,42.3,56.7,56.9,57,49.6,55.2,49.2,70,43.8,47.4],
 [141,"Integrated Tankbot","Sensor|R. arm|L. arm|Torso|Back leg|Front leg",50.6,21.1,34.2,34.4,63.5,28.9,53.1,39.3,38.1,62.2,58.8,60.7],
 [142,"Servomech Scrapbot","Head|R. arm|L. arm|Torso|R. claw|L. claw",49.8,33,41.3,47.8,61,47.4,50.8,47,36.5,56.7,67.3,56.7],
-[143,"Cybermech Eyebot · Street","Antenna|R. casing|L. casing|Body|Laser|Receiver",52.7,38.5,47.5,50.4,59.8,51.9,53.3,53,53.5,64.8,46.9,41.9]
+[143,"Cybermech Eyebot · Street","Antenna|R. casing|L. casing|Body|Laser|Receiver",52.7,38.5,47.5,50.4,59.8,51.9,53.3,53,53.5,64.8,46.9,41.9],
+[144,"Laser Turret · Bunker","Mount|R. motor|L. motor|Body|Emitter|Barrel",51,31.1,44.6,38.5,57.3,38.5,51,41.1,51,50,51,58.9],
+[145,"Laser Turret · Hall","Mount|R. motor|L. motor|Body|Emitter|Barrel",49.6,24.8,43.5,33.3,55.6,33.3,49.6,34.1,45.6,44.4,52.7,44.8],
+[146,"Synth · Tunnel","Head|R. arm|L. arm|Torso|R. leg|L. leg",50,23.3,44.6,35.9,55.2,36.7,50.2,38.1,46.9,55.6,52.7,65.9],
+[147,"Synth · Office","Head|R. arm|L. arm|Torso|R. leg|L. leg",49.2,23,44.4,34.4,55.8,34.1,50,38.5,47.5,61.9,54,61.9],
+[148,"Synth · Corridor","Head|R. arm|L. arm|Torso|R. leg|L. leg",49.6,22.6,43.8,35.2,55.8,34.4,50.2,39.3,46,63.7,54.2,64.4],
+[149,"Kellogg","Head|R. arm|L. arm|Torso|R. leg|L. leg",50.2,21.5,45.2,32.6,56,38.5,50.8,38.9,46.5,63.3,53.5,64.8],
+[150,"Ahab","Skull|R. arm|L. arm|Torso|R. drive|L. drive",48.3,21.5,37.1,41.1,64,39.3,50.4,36.7,45,55.9,56.5,57],
+[151,"Jezebel · Robobrain","Reply|Reply|Reply|Reply|Reply|Reply"],
+[152,"Glowing One","Head|R. arm|L. arm|Torso|R. leg|L. leg",52.3,20.7,42.9,38.5,59,37.8,51.9,40.7,47.3,63.3,54.4,64.1],
+[153,"Legendary Ruthless Trapper","Head|R. arm|L. arm|Torso|R. leg|L. leg",49,23.3,42.9,37,57.3,38.5,49.4,40.4,45.4,66.7,53.5,67.8],
+[154,"Grim Trapper","Head|R. arm|L. arm|Torso|R. leg|L. leg",50.6,20.7,45.4,33.7,57.5,30,52.1,38.9,45.8,56.7,54,64.8],
+[155,"Trapper · Fence","Head|R. arm|L. arm|Torso|R. leg|L. leg",50.2,20.7,44.8,35.6,57.3,40.4,51.7,37.8,46.3,64.8,53.3,64.8],
+[156,"Super Mutant · Treeline","Head|R. arm|L. arm|Torso|R. leg|L. leg",54.4,17.4,45.6,26.3,59.4,28.9,50.8,34.4,42.9,58.9,55,59.3],
+[157,"Charred Feral Ghoul · Ridge","Head|R. arm|L. arm|Torso|R. leg|L. leg",52.9,22.2,42.7,35.9,56.9,44.4,50.2,37.8,44.4,60,51,65.6],
+[158,"Ruthless Trapper · Mill","Head|R. arm|L. arm|Torso|R. leg|L. leg",51,21.5,44.4,35.6,58.3,38.1,51.5,37,47.7,57,58.5,60],
+[159,"Glowing Angler · Woods","Head|R. arm|L. arm|Torso|R. leg|L. leg",49.8,27.4,40,43,58.3,43,49.8,45.6,44.2,69.3,55.2,70.4],
+[160,"Angler · Shore","Head|R. arm|L. arm|Torso|R. leg|L. leg",41.7,42.2,32.9,40,59.8,33.3,49.4,38.9,36,54.4,57.5,56.7],
+[161,"Glowing Angler · Marsh","Head|R. arm|L. arm|Torso|R. leg|L. leg",51.3,36.7,39.4,49.6,60.8,49.6,51.3,48.9,44.4,64.8,56.5,65.6],
+[162,"Putrid Glowing One","Head|R. arm|L. arm|Torso|R. leg|L. leg",45.4,20.4,41.3,34.4,55.8,35.9,47.1,40.4,42.3,63,49.6,64.1],
+[163,"Super Mutant · Cabin","Head|R. arm|L. arm|Torso|R. leg|L. leg",50.4,17,44.6,28.1,56,26.7,51.3,35.6,46.3,58.5,55,60.7],
+[164,"Super Mutant Warlord","Head|R. arm|L. arm|Torso|R. leg|L. leg",50.4,17,43.8,28.9,56.9,28.1,50.6,34.4,45.6,58.9,53.3,59.6]
 ]
+const critThreshold=4
 let targets,streak,critical,order,queued=[],layouts=[]
 // Coordinates in the 240 × 135 reference frame. Each row follows the six
 // original target slots, before the alternate leg/arm order is applied.
@@ -422,7 +449,12 @@ function aim(i){
  document.querySelectorAll('[data-pick]').forEach(b=>b.classList.toggle('hover',+b.dataset.pick===i))
 }
 
-const talking=()=>[36,46,61,83].includes(roster[kind]?.[0])
+const overseer=()=>roster[kind]?.[0]===83
+let techCharges=0,ahabFirstCorrect=false
+const techCheck=()=>roster[kind]?.[0]===151
+const ahab=()=>roster[kind]?.[0]===150
+const openingShot=()=>ahab()&&order[n-1]!==kind
+const talking=()=>[36,46,61,83,151].includes(roster[kind]?.[0])
 const brotherhood=()=>[46,47,61,62].includes(roster[kind]?.[0])
 let armor=false,evaded=0
 const asset=id=>hasScan(id)&&id<86?'patrol-media/reel/aim-'+id+'.png':id>=16&&id<=35?'patrol-media/clear/'+id+'.png':id>=16?'patrol-media/reel/'+id+'.png':'patrol-media/'+id+'.png'
@@ -528,7 +560,7 @@ function showWrist(box,special,transition='',interactive=true){
  wristClip(box,transition,ready)
 }
 function hud(old){
-return `<div class="dial"><div class="meter ${hp<=4?'warn':''}"><div class="row"><span>HP ${hp}/10</span><span>LV ${level()} · ${totalXP()} XP</span><span>CRIT ${streak%3}/3</span></div>${armor?'<div>◆ ARMOR · Blocks the next hit</div>':''}<div class="track"><div class="hp" style="--old:${old*10}%;width:${hp*10}%"></div></div></div></div>`
+return `<div class="dial"><div class="meter ${hp<=4?'warn':''}"><div class="row"><span>HP ${hp}/10</span><span>LV ${level()} · ${totalXP()} XP</span><span>CRIT ${streak%critThreshold}/${critThreshold}</span></div>${armor?'<div>◆ ARMOR · Blocks ordinary hits only</div>':''}${techCharges?'<div>◆ NEW TECH · Critical ready × '+techCharges+'</div>':''}<div class="track"><div class="hp" style="--old:${old*10}%;width:${hp*10}%"></div></div></div></div>`
 }
 function display(pins=false,result='',old=hp){
 const [id,name,parts,...coords]=roster[kind]
@@ -545,8 +577,9 @@ if((pins||result)&&n%2===1)targets=[targets[0],targets[4],targets[5],targets[3],
 const home=!pins&&!result
 let content=home?'<img class="still" style="object-fit:cover" src="patrol-media/reel/vault-boy.png" alt="Vault Boy winking and giving a thumbs-up">':photo(id)
 if(passed)content+='<div class="kill">SAFE PASSAGE · SKIPPED</div>'
+if(result==='engaged')content+='<div class="kill">'+(ahabFirstCorrect?'FIRST HIT · +25 XP':'AHAB IS CHARGING')+'</div>'
 if(result==='blocked')content+='<div class="kill">ARMOR ABSORBED THE HIT</div>'
-if(safe)content=photo(id===36?37:id)+'<div class="kill">SAFE PASSAGE · +25 XP</div>'
+if(safe)content=photo(id===36?37:id)+'<div class="kill">' + (techCheck()?'NEW TECH':'SAFE PASSAGE') + ' · +25 XP</div>'
 if(pins&&!speech){
  content+=scanner()
  content+=targets.map(([label,x,y],i)=>{
@@ -560,7 +593,7 @@ if(down){
 content+=`<canvas></canvas><div class="endshot"><div class="kill">${critical?'★ CRITICAL STRIKE':[34,35].includes(id)?'PATH CLEARED':id===96?'TARGET HIT':[17,75,76].includes(id)?'BOSS HIT':'TARGET ELIMINATED'}<br><small>${name.toUpperCase()} &nbsp; +25 XP</small></div></div>`
 }
 scene.innerHTML=`<div class="frame ${result}"><div class="row status"><span>${speech?'SPEECH':pins?'V.A.T.S.':result==='hurt'?'STAT':'VAULT 104'}</span><span>${result==='hurt'?'DAMAGE −'+(old-hp)+' HP':home?'READY FOR PATROL':name.toUpperCase()}</span></div><div class="screen">${content}</div>${hud(old)}</div>
-<div class="row tools"><button id="stat">${inventory()}</button>${(down||safe||passed)&&clip?'<button class="replay" id="replay">↻ Replay</button>':''}<small id="scoreLabel">${attempted()||!pins?scoreLabel():brotherhood()?'CHECKPOINT':id===83?'VAULT 81':speech?'MARSH ROAD':'LOCK TARGET'}</small></div>
+<div class="row tools"><button id="stat">${inventory()}</button>${(down||safe||passed)&&clip?'<button class="replay" id="replay">↻ Replay</button>':''}<small id="scoreLabel">${attempted()||!pins?scoreLabel():brotherhood()?'CHECKPOINT':id===151?'NEW TECH':id===83?'VAULT 81':speech?'MARSH ROAD':'LOCK TARGET'}</small></div>
 ${up?'<div class="level">★ LEVEL UP &nbsp; // &nbsp; LEVEL '+level()+' <button id="stats">S.P.E.C.I.A.L.</button></div>':''}
 <dialog id="device"><div class="row"><small>PIP-BOY · LV ${level()} · ${totalXP()} XP</small><button id="close">Close ×</button></div><div class="screen">${pip()}</div><div class="row aid"><button id="health">Status</button><button id="cola">Nuka-Cola</button><button id="stim">Stimpak</button><button id="special">S.P.E.C.I.A.L.</button></div></dialog>`
 const device=$('device'),view=device.querySelector('.screen')
@@ -608,6 +641,7 @@ device.onclose=()=>{if(!device.open){closing=false;injecting=false;view.replaceC
 $('stim').onclick=()=>heal(false)
 $('cola').onclick=()=>heal(true)
 function heal(drink){
+ if(deadline&&Date.now()>=deadline){fire();return}
  if(!(drink?canDrink():canHeal()))return
  injecting=true
  const restored=drink?1:Math.min(2,10-hp)
@@ -626,6 +660,7 @@ function heal(drink){
  if(device.open)view.insertAdjacentHTML('beforeend','<div class="dose" role="status"><span>HP '+hp+'/10 <b>+'+restored+'</b></span><span>STIMPAK ('+packs+')</span><span>COLA ('+colas+')</span></div>')
 }
 const screen=scene.querySelector('.frame .screen')
+if(id===151&&pins&&!part&&motion())film(screen,'new-151')
 if(id===83&&pins&&!part)film(screen,'resident-greet')
 if(id===36&&pins&&!part)film(screen,'guard')
 if(result==='hurt'&&motion()){
@@ -897,18 +932,20 @@ function consume(view,drink,old,done){
 }
 
 function lobby(){
+ techCharges=0
+stopFuse()
 completedBank=null
 run=1;priorHits=0;armor=false;evaded=0;misses=[]
 locked=true;packs=0;streak=0;hits=0;hp=10;studyBonus=0;updateBest();kind=0;colas=journal.pending;studyBonus=colas*12.5;display();$('reset').hidden=true
 scene.insertAdjacentHTML('beforeend',scrounge())
 
 panel.innerHTML=`<div class="tag">V.A.T.S. &nbsp; / &nbsp; Vault 104</div><h1>Fallout</h1>
-<p>Survive ten encounters. In combat, aim at a body part to choose your answer. Mixed patrols end with a random boss. Half the time, you’ll also meet a settler, a vault resident or the Brotherhood along the way. Choose Marsh or Bunker for a guaranteed checkpoint.</p>
+<p>Survive ten encounters. In combat, aim at a body part to choose your answer. Mixed patrols end with a random boss. Half the time, you’ll also meet a settler, the Vault 81 Overseer or the Brotherhood along the way. Choose Vault 81 for a guaranteed Overseer check.</p>
 <p class="tag">Personal best · ${bestXP} XP</p>
 <p>Start with <b>10 HP</b>. A miss costs 2 HP, or 1 HP per wrong part on multipart questions. At zero HP your run ends. Survive ten encounters for a caravan lunch (+1 HP). Your health carries over.</p>
-<p>Each correct answer earns 25 XP. Three in a row earn a Stimpak. From patrol 2, press P to restore up to 2 HP per dose. Only answers count toward your quiz score.</p>
+<p>Each correct answer earns 25 XP. Every four correct answers in a row earn a critical hit and a Stimpak. A Super Mutant Suicider gives you 60 seconds to finish the question. If time runs out, you lose 5 HP. From patrol 2, press P to restore up to 2 HP per dose. Only answers count toward your quiz score.</p>
 <label class="tag" for="bank">Question bank</label><select id="bank">${[0,challengeStart,challengeStart+1,...banks.slice(1,challengeStart).map((_,i)=>i+1)].map(i=>{const [label,pool]=banks[i];return `<option value="${i}" ${i==bank?'selected':''}>${label} (${pool.length})</option>`}).join('')}</select><small class="bank-note" id="bankNote" aria-live="polite"></small>
-<label class="tag" for="enemies">Encounters</label><select id="enemies"><option value="mixed">Mixed patrol · Random enemies &amp; bosses</option><option value="robobrains" ${patrolMode==="robobrains"?"selected":""}>Robobrain Patrol · Both Robobrains &amp; Tankbot</option><option value="gunners" ${patrolMode==="gunners"?"selected":""}>Gunners &amp; Rogue Robots · 10 encounters</option><option value="vault" ${patrolMode==="vault"?"selected":""}>Vault 81 · Residents, Security &amp; Ghouls</option><option value="rust" ${patrolMode==="rust"?"selected":""}>Rust Devil Patrol · Robots &amp; Behemoths</option><option value="ruins" ${patrolMode==="ruins"?"selected":""}>Ruins Patrol · Glowing Radroach, Raiders &amp; Ghouls</option><option value="bunker" ${patrolMode==="bunker"?"selected":""}>Bunker Patrol · Radroaches, Raiders &amp; Brotherhood</option><option value="synth" ${patrolMode==="synth"?"selected":""}>Synth Patrol · All five Synth types</option><option value="marsh" ${patrolMode==="marsh"?"selected":""}>Marsh Patrol · Mirelurks, checkpoint &amp; Queen</option><option value="reel" ${patrolMode==="reel"?"selected":""}>Robots &amp; Ghouls · 10 encounters</option></select>
+<label class="tag" for="enemies">Encounters</label><select id="enemies"><option value="mixed">Mixed patrol · Random enemies &amp; bosses</option><option value="fort" ${patrolMode==="fort"?"selected":""}>Fort Hagen · Jezebel, Synths &amp; Kellogg</option><option value="robobrains" ${patrolMode==="robobrains"?"selected":""}>Robobrain Patrol · Both Robobrains &amp; Tankbot</option><option value="gunners" ${patrolMode==="gunners"?"selected":""}>Gunners &amp; Rogue Robots · 10 encounters</option><option value="vault" ${patrolMode==="vault"?"selected":""}>Vault 81 · Overseer checkpoint &amp; Ghouls</option><option value="rust" ${patrolMode==="rust"?"selected":""}>Rust Devil Patrol · Robots &amp; Behemoths</option><option value="ruins" ${patrolMode==="ruins"?"selected":""}>Ruins Patrol · Glowing Radroach, Raiders &amp; Ghouls</option><option value="bunker" ${patrolMode==="bunker"?"selected":""}>Bunker Patrol · Radroaches, Raiders &amp; Brotherhood</option><option value="synth" ${patrolMode==="synth"?"selected":""}>Synth Patrol · All five Synth types</option><option value="marsh" ${patrolMode==="marsh"?"selected":""}>Marsh Patrol · Mirelurks, checkpoint &amp; Queen</option><option value="reel" ${patrolMode==="reel"?"selected":""}>Robots &amp; Ghouls · 10 encounters</option></select>
 <button class="go wide" id="start">Start patrol →</button><small>Answers save to <a href="${progressURL}" target="_blank" rel="noopener">Progress ↗</a> in this browser</small>`
 $('bank').onchange=()=>{
  const i=+$('bank').value,challenge=challengeBank(i)
@@ -921,6 +958,7 @@ $('bank').onchange()
 $('start').onclick=()=>{bank=+$('bank').value;patrolMode=$('enemies').value;start()}
 }
 function start(){
+ techCharges=0
  completedBank=null
  if(challengeBank(bank))patrolMode="mixed"
  firstAnswer=true;colas=journal.pending;studyBonus=colas*12.5;hits=0
@@ -938,8 +976,8 @@ function continuePatrol(){
 }
 
 let logEntry
-function saveResponse(){
- const response=['s','yn'].includes(q.type)?answers[0]:answers.slice()
+function saveResponse(timedOut){
+ const response=timedOut?null:['s','yn'].includes(q.type)?answers[0]:answers.slice()
  logEntry.answers[q.id]=response
  logEntry.secs=Math.round((Date.now()-logEntry.ts)/1000)
  try{
@@ -951,28 +989,32 @@ function saveResponse(){
 // Prefer variants that didn't appear on the previous patrol.
 function mixedPatrol(previous=[]){
  const families=[
+  [135,145],[137,138,141],[139,146,147],[140],[142,143,144],
   [0],[2,79,81,94],[78],[80],[83,84,85,97,98],[99],[101],[102,105,111],[103],[106],[109,110],[43,44,45,46,51],[4],[26,115,116,118,119],[112,113,123,126],[121,122],[125],[6,57,75,120],[5,7,72,117],[8],[10],[3,11,76],
-  [1,12,13,14,15,16,17,18,52,53,54,55,63,64,65,91],[90,92,93,95,96],[66],[67,68],[20,87],[21,22,30,86,88],[24,39],[70,71],[25],[27,89],
-  [28,56,77,114],[34,35,36,38],[40,41,42,49,50],[58,59,73,74]
+  [1,12,13,14,15,16,17,18,52,53,54,55,63,64,65,91],[90,92,93,95,96],[20,87],[21,22,30,86,88],[24,39],[70,71],[25],[27,89],
+  [28,56,77,114],[34,35,36,38,129,130,131],[127,128],[40,41,42,49,50],[58,59,73,74]
  ]
  const queen=roster.findIndex(([id])=>id===43)
- const bosses=[[124],[9,61,62],[19,100],[104],[107],[108],[queen],[31],[37],[60],[82]]
+ const bosses=[[136],[132],[124],[9,61,62],[19,100],[104],[107],[108],[queen],[31],[37],[60],[82]]
  const fresh=group=>group.filter(i=>!previous.includes(i))
  const pickFrom=group=>shuffle(fresh(group).length?fresh(group):group)[0]
  const checkpoint=Math.random()<0.5
  const lineup=shuffle(families.filter(group=>fresh(group).length)).slice(0,checkpoint?8:9).map(pickFrom)
  if(checkpoint){
   // Leave a fight after the checkpoint so recovered armor can be used.
-  const slot=1+Math.floor(Math.random()*7)
-  const contacts=[[23],[69],[32,47]].filter(group=>group.every(i=>!previous.includes(i)))
-  lineup.splice(slot,0,pickFrom(shuffle(contacts)[0]))
+  const contacts=[[23],[69],[32,47],[134]].filter(group=>group.every(i=>!previous.includes(i)))
+  const contact=pickFrom(shuffle(contacts)[0])
+  // Reserve three fights before the boss if the Overseer sounds the alarm.
+  const slot=1+Math.floor(Math.random()*(contact===69?5:contact===134?6:7))
+  lineup.splice(slot,0,contact)
  }
  lineup.push(pickFrom(shuffle(bosses.filter(group=>fresh(group).length===group.length))[0]))
  return lineup
 }
 function beginLeg(){
+ stopFuse()
  if(challengeBank(bank))patrolMode="mixed"
- const routeName={robobrains:'Robobrain Patrol',gunners:'Gunners & Rogue Robots',mixed:'Mixed',vault:'Vault 81',rust:'Rust Devil',ruins:'Ruins',bunker:'Bunker',synth:'Synth',reel:'Robots & Ghouls',marsh:'Marsh'}[patrolMode]
+ const routeName={fort:'Fort Hagen',robobrains:'Robobrain Patrol',gunners:'Gunners & Rogue Robots',mixed:'Mixed',vault:'Vault 81',rust:'Rust Devil',ruins:'Ruins',bunker:'Bunker',synth:'Synth',reel:'Robots & Ghouls',marsh:'Marsh'}[patrolMode]
  logEntry={ts:Math.max(Date.now(),(logEntry?.ts||0)+1),title:'Vault 104 · '+routeName+' patrol '+run+' · '+banks[bank][0],answers:{}}
 
 const robots=[6,11,28], families=[[1,18,64],[12,13],[14,15,16,63],[17,65,91],[90,92,93],[95,96]]
@@ -980,17 +1022,17 @@ const ghouls=shuffle(families).map(group=>shuffle(group)[0])
 const synths=[34,35,36,37,38]
 const streetGhouls=shuffle([52,53,54,55,90,91,92,93,95,96])
 const behemoth=run%2?61:62
-// A supply run through the outskirts, a resident's checkpoint, then the vault.
+// A supply run through the outskirts, the Overseer’s checkpoint, then the vault.
 // Alternate the two Eyebot angles between the opening and closing stretches.
 const eyebots=shuffle([112,113])
 const brains=shuffle([121,122])
 const cybermechs=shuffle([123,126])
-order=patrolMode==='robobrains'
+order=patrolMode==='fort' ? [127,129,134,34,35,130,128,131,38,132] : patrolMode==='robobrains'
  ? [brains[0],...shuffle([cybermechs[0],125,114,117]),brains[1],...shuffle([cybermechs[1],120,shuffle([3,11,76])[0]]),124]
  : patrolMode==='gunners'
  ? [eyebots[0],...shuffle([115,117,118]),114,...shuffle([26,116,119]),eyebots[1],120]
  : patrolMode==='vault'
- ? [...shuffle([63,64,65,shuffle(robots)[0]]),69,...shuffle([66,67,7,shuffle(synths)[0]]),68]
+ ? [...shuffle([63,64,65,shuffle(robots)[0]]),69,...shuffle([7,shuffle(synths)[0],shuffle(streetGhouls)[0],shuffle([3,76,77])[0]]),behemoth]
  : patrolMode==='rust'
  ? [...shuffle([56,57,58,59,...robots,7]),60,behemoth]
  : patrolMode==='ruins'
@@ -998,7 +1040,7 @@ order=patrolMode==='robobrains'
  : patrolMode==='bunker'
  ? run%2 ? [39,40,43,41,47,45,42,7,46,44] : [39,50,51,41,47,45,49,7,46,44]
  : patrolMode==='synth'
- ? [...shuffle([...synths.slice(0,3),...robots,7,5]),38,37]
+ ? [...shuffle([...shuffle([34,35,36,129,130,131]).slice(0,3),...robots,7,5]),38,37]
  : patrolMode==='marsh'
  ? [99,ghouls[0],19,run%2?70:71,23,...shuffle([86,87,88]),31,29]
  : patrolMode==='reel'
@@ -1012,7 +1054,42 @@ armor=false
 evaded=0
 deck=nextDeck(banks[bank][1])
 n=hits=0;misses=[];$('reset').hidden=false;loadQuestion()}
-function loadQuestion(){q=deck[n];kind=order[n];part=0;answers=[];queued=[];layouts=[];round()}
+function vaultAlarm(){
+ // The planned boss and the question deck are independent of the alarm.
+ let wave=[]
+ for(let slot=n+1;slot<order.length-1;slot++){
+  if(!wave.length){
+   wave=shuffle([66,67,68])
+   if(wave[0]===order[slot-1])wave.push(wave.shift())
+  }
+  order[slot]=wave.shift()
+ }
+}
+let deadline=0,fuseInterval
+function stopFuse(){
+ clearInterval(fuseInterval)
+ deadline=0
+}
+function tickFuse(){
+ if(!deadline||locked)return
+ const remaining=Math.ceil((deadline-Date.now())/1000)
+ if(remaining<=0){fire();return}
+ const clock=$('fuseClock')
+ if(clock){
+  const time=remaining===60?'1:00':'0:'+String(remaining).padStart(2,'0')
+  if(clock.textContent!==time)clock.textContent=time
+  clock.parentElement.classList.toggle('urgent',remaining<=10)
+ }
+}
+function loadQuestion(){
+ stopFuse()
+ q=deck[n];kind=order[n];part=0;answers=[];queued=[];layouts=[]
+ if(roster[kind][0]===97){
+  deadline=Date.now()+60000
+  fuseInterval=setInterval(tickFuse,150)
+ }
+ round()
+}
 const count=()=>q.type==='o'?q.items.length:q.type==='m'?q.a.length:1
 const last=()=>!q.parts||part===q.parts.length-1
 function evadeCheckpoint(){
@@ -1046,7 +1123,10 @@ ${brotherhood()&&talking()&&!part?`<div class="feedback"><strong>Brotherhood of 
 <p>“State your business, Vault Dweller.”</p>
 <p>${run>=2?'Skip without credit, or attack and answer correctly to earn armor against your next hit.':'Answer below to talk your way out, or attack and answer in V.A.T.S. Free passage and armor unlock on patrol 2.'}</p>
 <div class="row"><button id="talk">${run>=2?'Talk your way out · Skip':'Talk your way out'}</button><button id="attack">Attack</button></div></div>`:brotherhood()&&!talking()?'<div class="tag">Brotherhood of Steel · Attack</div>':''}
-${kind===69?'<div class="feedback"><strong>Vault 81 · Speech check</strong><p>A resident stops you at the entrance. Answer her question to get directions to the supply room.</p></div>':''}
+${techCheck()?'<div class="feedback"><strong>Jezebel · Speech check</strong><p>Convince Jezebel to share New Tech. Your next successful shot gets a critical. If your streak already earns one, the bonus carries forward. Fail and you immediately lose 2 HP through armor. Answer both Ahab questions correctly to avoid another 2 HP hit.</p></div>':''}
+${ahab()?'<div class="feedback"><strong>Ahab · Shot '+(openingShot()?'1':'2')+' of 2</strong><p>Answer both questions correctly to avoid a single 2 HP hit after the second shot. '+(openingShot()?'':ahabFirstCorrect?'First shot landed.':'First shot missed. You can still earn XP.')+'</p></div>':''}
+${overseer()?'<div class="feedback"><strong>Vault 81 Overseer · Speech check</strong><p>The Overseer stops you at the entrance. Pass her check to earn <b>1 Nuka-Cola</b>. Fail and you lose <b>3 HP</b> through armor. Vault 81 will attack until the boss arrives.</p></div>':''}
+${deadline?'<div class="fuse"><div>SUICIDER · BOMB ARMED<small>Submit the full answer in time or lose 5 HP.</small></div><time id="fuseClock" role="timer">1:00</time></div>':''}
 ${kind===23?'<div class="feedback"><strong>Lower your weapon.</strong> A settler guards the only dry road across the marsh. She needs help with a problem at the relay station. Give her the right advice to earn her trust.</div>':''}
 ${q.c?`<details><summary>Case file · ${q.c.title}</summary>${q.c.tabs.map(([k,v])=>'<h3>'+k+'</h3>'+v).join('')}</details>`:''}
 ${q.stem?'<div class="stem">'+q.stem+'</div>':''}
@@ -1065,7 +1145,7 @@ if(!speech)document.querySelectorAll('[data-pick]').forEach(b=>{
  b.onmouseenter=b.onfocus=()=>aim(+b.dataset.pick)
  b.onmouseleave=b.onblur=()=>aim(-1)
 })
-sync();window.scrollTo(0,0)
+sync();window.scrollTo(0,0);tickFuse()
 }
 function sync(){
 drawLocks()
@@ -1091,41 +1171,65 @@ if(q.type==='m')return q.a.length===a.length&&q.a.every(i=>a.includes(i))
 return q.a===a[0]
 }
 function fire(){
-if(locked||chosen.length!==count())return
-answers.push(...chosen.map(i=>q.items?options[i].text:options[i].id))
-if(!last()){queued.push(chosen[0]);part++;round();return}
-locked=true
-let ok=correct(q,answers),old=hp
-saveResponse()
-recordQuestion(ok)
-streak=ok?streak+1:0;critical=streak>0&&streak%3===0
-if(critical)packs++
-const blocked=!ok&&armor&&run>=2
-if(ok){
- hits++
- updateBest()
- if(brotherhood()&&!talking()&&run>=2)armor=true
+if(locked)return
+const timedOut=deadline!==0&&Date.now()>=deadline
+if(!timedOut){
+ if(chosen.length!==count())return
+ answers.push(...chosen.map(i=>q.items?options[i].text:options[i].id))
+ if(!last()){queued.push(chosen[0]);part++;round();return}
 }else{
- if(blocked)armor=false
- else hp=Math.max(0,hp-damage(q,answers))
- misses.push(q)
- if(!hp){showEnding(finish);return}
+ // No submitted answer. Do not invent a choice in Progress.
+ answers=[]
+ $('device')?.close()
 }
-const speech=talking()
-display(false,ok?(speech?'safe':'dead'):blocked?'blocked':'hurt',old)
-if(ok)xpAward(25,totalXP())
-const key=q.parts?q.parts.map((p,i)=>`<p>${p.l} — ${p.o[answers[i]]===p.o[p.a]?'✓':'You chose '+p.o[answers[i]]+' →'} <strong>${p.o[p.a]}</strong></p>`).join(''):
+locked=true
+stopFuse()
+let ok=!timedOut&&correct(q,answers),old=hp
+saveResponse(timedOut)
+recordQuestion(ok)
+streak=ok?streak+1:0
+ const speech=talking(),first=openingShot()
+ const naturalCrit=streak>0&&streak%critThreshold===0
+ const techUsed=ok&&!speech&&!naturalCrit&&techCharges>0
+ if(techUsed)techCharges--
+ critical=naturalCrit||techUsed
+ if(naturalCrit)packs++
+ if(techCheck()){
+  if(ok)techCharges++
+  else order[n+1]=order[n+2]=133
+ }
+ // Both answers count independently. Resolve Ahab's attack only after shot two.
+ if(first)ahabFirstCorrect=ok
+ const hit=ahab()?!first&&(!ahabFirstCorrect||!ok):!ok
+ const blocked=hit&&!timedOut&&!overseer()&&!techCheck()&&armor&&run>=2
+ if(ok){
+  if(overseer())colas++
+  hits++
+  updateBest()
+  if(brotherhood()&&!speech&&run>=2)armor=true
+ }else{
+  if(overseer())vaultAlarm()
+  misses.push(q)
+ }
+ if(blocked)armor=false
+ else if(hit)hp=Math.max(0,hp-(ahab()||techCheck()?2:timedOut?5:overseer()?3:damage(q,answers)))
+ if(!hp){if(ok)xpAward(25,totalXP());showEnding(()=>finish(timedOut));return}
+ display(false,first?'engaged':blocked?'blocked':hit?'hurt':speech?'safe':'dead',old)
+ if(ok)xpAward(25,totalXP())
+const key=timedOut?'<p>Time expired. No answer submitted.</p><strong>Correct · '+solution(q)+'</strong>':q.parts?q.parts.map((p,i)=>`<p>${p.l} — ${p.o[answers[i]]===p.o[p.a]?'✓':'You chose '+p.o[answers[i]]+' →'} <strong>${p.o[p.a]}</strong></p>`).join(''):
 `<p>You chose · ${q.items?answers.join(' → '):answers.map(i=>q.o[i]).join(' + ')}</p><strong>Correct · ${solution(q)}</strong>`
-panel.innerHTML=`<div role="status"><div class="tag">Encounter ${n+1} / 10</div><h2>${blocked?'Armor absorbed the hit':speech?(ok?'Safe passage':brotherhood()?'Under fire · −'+(old-hp)+' HP':'Detour · −'+(old-hp)+' HP'):ok?(critical?'Critical hit':[34,35].includes(roster[kind][0])?'Path cleared':roster[kind][0]===96?'Target hit':[9,61,62,68].includes(kind)?'Boss hit':'Target down'):'−'+(old-hp)+' HP'}</h2></div>
-${brotherhood()?(ok?(brotherhood()&&talking()?'<p>The guard lets you pass.</p>':armor?'<p>Armor plating recovered. Your next miss costs no HP. It still counts as a missed answer.</p>':'<p>Checkpoint cleared. Armor unlocks on patrol 2.</p>'):'<p>The guard opens fire.</p>'):kind===69?(ok?'<p>She points you toward the supply room and waves you through.</p>':'<p>She turns you away. You take a longer route through the maintenance tunnels.</p>'):speech?(ok?'<p>She lowers her rifle and lets you cross. Follow the road to the docks.</p>':'<p>You back away peacefully. You wade through the irradiated shallows.</p>'):''}
-${critical?'<p class="tag">+1 Stimpak · '+(run<2?'Available on patrol 2':'Open Pip-Boy to heal')+'</p>':''}<div class="feedback"><b>${q.q}</b>${ok?'':key}<p>${q.x||''}</p></div>
+panel.innerHTML=`<div role="status"><div class="tag">Encounter ${n+1} / 10</div><h2>${techCheck()?(ok?'New Tech acquired':'Ahab activated · −2 HP'):first?(ok?'First hit':'First shot missed'):ahab()&&hit?(blocked?'Armor absorbed the hit':'Ahab strikes · −'+(old-hp)+' HP'):timedOut?'Detonation · −5 HP':blocked?'Armor absorbed the hit':speech?(ok?'Safe passage':brotherhood()?'Under fire · −'+(old-hp)+' HP':overseer()?'Vault alarm · −3 HP':'Detour · −'+(old-hp)+' HP'):ok?(critical?'Critical hit':[34,35].includes(roster[kind][0])?'Path cleared':roster[kind][0]===96?'Target hit':[9,61,62,68,136].includes(kind)?'Boss hit':'Target down'):'−'+(old-hp)+' HP'}</h2></div>
+${techCheck()?(ok?'<p>Jezebel upgrades your weapon. Your bonus critical is ready.</p>':'<p>Jezebel calls Ahab. Answer both of the next two questions correctly to avoid losing another 2 HP.</p>'):ahab()?'<p>Shot '+(first?'1':'2')+' of 2 · '+(ok?'Correct · +25 XP':'Incorrect')+(first?' · One shot remaining.':'')+'</p>':brotherhood()?(ok?(brotherhood()&&talking()?'<p>The guard lets you pass.</p>':armor?'<p>Armor plating recovered. Your next ordinary miss costs no HP. Failed Overseer and Jezebel checks and Suicider timeouts bypass armor. It still counts as a missed answer.</p>':'<p>Checkpoint cleared. Armor unlocks on patrol 2.</p>'):'<p>The guard opens fire.</p>'):overseer()?(ok?'<p>The Overseer waves you through and hands you <strong>1 Nuka-Cola</strong>.</p>':'<p>The Overseer sounds the alarm. Vault 81 residents and security will attack until the boss arrives.</p>'):speech?(ok?'<p>She lowers her rifle and lets you cross. Follow the road to the docks.</p>':'<p>You back away peacefully. You wade through the irradiated shallows.</p>'):''}
+${techUsed?'<p class="tag">New Tech · Critical hit</p>':''}
+ ${naturalCrit?'<p class="tag">+1 Stimpak · '+(run<2?'Available on patrol 2':'Open Pip-Boy to heal')+'</p>':''}<div class="feedback"><b>${q.q}</b>${ok?'':key}<p>${q.x||''}</p></div>
 ${logEntry.saved?"":"<p role=alert>Browser storage unavailable. This answer has not been saved.</p>"}<button class="go wide" id="next">${n===9?'See results':'Next encounter'} →</button>`
 if(completedBank)$('next').textContent='Bank complete · See ending →'
 $('next').onclick=()=>showEnding(()=>{if(++n===10)finish();else loadQuestion()})
 window.scrollTo(0,0)
 }
 function solution(q){return q.parts?q.parts.map(p=>p.l+' — '+p.o[p.a]).join('<br>'):q.items?q.items.join(' → '):[q.a].flat().map(i=>q.o[i]).join(' + ')}
-function finish(){
+function finish(timedOut=false){
+stopFuse()
 locked=true
 const won=hp>0
 const beforeLunch=hp
@@ -1140,7 +1244,7 @@ panel.innerHTML=`<div class="tag">Patrol ${run} · ${banks[bank][0]}</div><h2>${
 ${won?`<div class="dispatch"><div class="tag">Incoming transmission · Vault 104</div><p>“${run===1?'We got your signal.':'The '+supply(run)+' made it through.'} We need you to stay out a little longer. We’re running low on ${supply(run+1)}. Can you bring some back?”</p></div>
 <div class="lunch"><span><img src="patrol-media/reel/caravan.png" alt=""></span><div><strong>Caravan lunch · ${hp>beforeLunch?'+1 HP':'Full health'}</strong><br>Patrol ${run+1} starts with ${hp}/10 HP and ${packs} Stimpak${packs===1?'':'s'}. Carrying ${colas} Nuka-Cola.</div></div>
 
-<button class="go wide" id="continue">Continue patrol →</button>`:'<p>The dust settles over your last transmission. You ran out of HP on encounter '+(n+1)+'.</p>'}
+<button class="go wide" id="continue">Continue patrol →</button>`:'<p>'+(timedOut?'The Suicider detonated. −5 HP.':'The dust settles over your last transmission.')+' You ran out of HP on encounter '+(n+1)+'.</p>'}
 <div class="row"><button class="${won?'':'go'}" id="again">${won?'Start over':'Play again'}</button><button id="change">Change bank</button></div>
 <p>${logEntry.saved?'<a href="'+progressURL+'">Review answers in Progress →</a>':'Browser storage unavailable. Review your answers here.'}</p>
 ${won&&misses.length?'<h3>Missed questions</h3>':''}${(won?misses:[]).map(m=>`<details><summary>${m.id} · ${m.q}</summary><p>${solution(m)}</p>${m.x||''}</details>`).join('')}`
