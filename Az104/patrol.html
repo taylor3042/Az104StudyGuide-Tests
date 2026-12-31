@@ -1295,7 +1295,6 @@ function loadQuestion(){
  stopFuse()
  q=deck[n];kind=order[n];part=0;answers=[];queued=[];layouts=[]
  sounds.get('brotherhood')?.pause()
- sounds.get('boss')?.pause()
  if(brotherhood()&&talking())cue('brotherhood')
  if(roster[kind][0]===97){
   deadline=Date.now()+60000
@@ -1411,7 +1410,7 @@ const ok=!timedOut&&correct(q,answers)
   streak=ok?streak+1:0
   if(!ok)misses.push(q)
  }
- sounds.get('brotherhood')?.pause();sounds.get('boss')?.pause()
+ sounds.get('brotherhood')?.pause()
  if(!ok&&!timedOut&&pipegun&&!retry){
   pipegun=false
   critical=false
@@ -1463,7 +1462,6 @@ function resolveShot(ok,timedOut){
   rads=Math.min(10,rads+exposure)
   lastDamage=[physical?'−'+physical+' HP':'',exposure?'+'+exposure+' RAD':''].filter(Boolean).join(' · ')||'No damage'
   if(hp<old||rads>oldRad){
-   if(alive())cue('boss',.43)
    cue(attackSound(),.55)
    if(rads>oldRad)cue('rad',.52)
    if(overseer()||timedOut)cue('alarm')
