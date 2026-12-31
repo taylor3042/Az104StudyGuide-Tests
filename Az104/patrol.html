@@ -162,8 +162,19 @@ h1{color:#e9e3bd;text-shadow:0 4px #625d40;letter-spacing:.01em}
 .fuse small{display:block;color:inherit;font-weight:normal}
 .fuse time{font-size:26px;white-space:nowrap}
 .fuse.urgent{background:#310f0b;color:#ff9178}
+.radline,.risk,.prize{font:700 14px/1.4 Consolas,monospace}
+.radline{display:flex;gap:12px;align-items:center;margin-top:8px;color:#ffb77e}
+.radline .track{flex:1;margin:0;background:#492b20}
+.radfill{height:10px;background:#ff955a}
+.radline.high,.risk span{color:#ffad7c}
+.radline.high .radfill{background:#ff6045}
+.risk{margin:10px 0;color:var(--lime)}.risk span{margin-left:12px}
+.prize{padding:14px;margin:12px 0;border:1px solid var(--gold);color:var(--gold);background:#242719}
+.prize button{flex:1;margin-top:10px}
+#device .live,#device .livebar{font-size:2.12cqw}
+@media(max-width:540px){#stat{white-space:normal;font-size:12px}nav>span{display:none}}
 </style></head><body><main>
-<nav><a href="index.html#practice" id="back">← STUDY DESK</a><span>AZ-104 // FALLOUT // V.A.T.S.</span><button id="reset">New patrol</button></nav>
+<nav><a href="index.html#practice" id="back">← STUDY DESK</a><span>AZ-104 // FALLOUT // V.A.T.S.</span><button id="sound" aria-pressed="true">Sound on</button><button id="reset">New patrol</button></nav>
 <div class="grid"><aside id="scene"></aside><article id="panel"></article></div>
 </main>
 <dialog id="epilogue" aria-labelledby="endingTitle">
@@ -406,6 +417,7 @@ alternate:[[23,125,36,128,52],[11,100,45,86,69,127,80,150,85],[7,112,54,122,70,1
 57:[[11,131,25,131,36],[5,115,43,104,63,108,90],[5,141,42,151,67,162,94],[22,125,31,125,54],[6,120,62,111,87,103,104],[6,130,67,133,99,144,113]]
 }
 function anatomy(index){
+ if(index===23)return [[18,87,42,89,59],[13,50,72,24,100,63,99],[14,114,81,133,118],[23,82,77,88,104],[13,68,22,97,22],[6,69,94,133,128]]
  if(poses[index])return human(poses[index])
  if(index===0)return shapes.alternate
  if(shapes[index])return shapes[index]
@@ -454,7 +466,11 @@ let techCharges=0,ahabFirstCorrect=false
 const techCheck=()=>roster[kind]?.[0]===151
 const ahab=()=>roster[kind]?.[0]===150
 const openingShot=()=>ahab()&&order[n-1]!==kind
-const talking=()=>[36,46,61,83,151].includes(roster[kind]?.[0])
+let radX=false,pipegun=false,retry=false,marshAttack=false
+const refugee=()=>roster[kind]?.[0]===36
+const reduceRad=value=>radX?(value>1?1:0):value
+const colaEffect=()=>radX?'+1 HP · 0 RAD':'+1 HP · +1 RAD'
+const talking=()=>!marshAttack&&[36,46,61,83,151].includes(roster[kind]?.[0])
 const brotherhood=()=>[46,47,61,62].includes(roster[kind]?.[0])
 let armor=false,evaded=0
 const asset=id=>hasScan(id)&&id<86?'patrol-media/reel/aim-'+id+'.png':id>=16&&id<=35?'patrol-media/clear/'+id+'.png':id>=16?'patrol-media/reel/'+id+'.png':'patrol-media/'+id+'.png'
@@ -473,6 +489,150 @@ function updateBest(){
   if(bestXP>saved)localStorage.setItem(bestKey,String(bestXP))
  }catch{bestXP=Math.max(bestXP,xp)}
 }
+let rads=0,radaway=0,lastDamage='',muted=false
+const alive=()=>hp>0&&rads<10
+const sounds=new Map()
+try{muted=localStorage.getItem('vault104.muted')==='1'}catch{}
+let pendingColas=0, nextBottle=1
+function playNextCola(){
+ if(!pendingColas||muted)return
+ pendingColas--
+ cue('cola-'+nextBottle,.74).onended=playNextCola
+ nextBottle=3-nextBottle
+}
+function silence(){
+ pendingColas=0
+ for(const a of sounds.values())a.pause()
+}
+function cue(id,volume=.58){
+ if(!id||muted)return
+ const ext=id.startsWith('cola-')?'.flac':'.mp3'
+ const a=sounds.get(id)||new Audio('patrol-media/sfx/'+id+ext)
+ sounds.set(id,a)
+ a.volume=volume
+ a.currentTime=0
+ a.play().catch(()=>{})
+ return a
+}
+function soundLabel(){
+ $('sound').textContent=muted?'Sound off':'Sound on'
+ $('sound').setAttribute('aria-pressed',String(!muted))
+}
+$('sound').onclick=()=>{
+ muted=!muted
+ if(muted)silence()
+
+ soundLabel()
+ try{localStorage.setItem('vault104.muted',muted?'1':'0')}catch{}
+}
+soundLabel()
+const attacks=[[/deathclaw/i,'deathclaw'],[/ghoul|glowing one/i,'ghoul'],[/radroach/i,'roach'],[/mirelurk/i,'crab'],[/yao guai/i,'bear'],[/mole rat/i,'mole'],[/bloodbug/i,'bug'],[/radscorpion/i,'scorpion'],[/bloatfly/i,'fly'],[/mongrel|wolf/i,'dog'],[/behemoth/i,'giant'],[/stingwing/i,'wing']]
+function attackSound(){return attacks.find(([re])=>re.test(roster[kind][1]))?.[1]}
+const enemyName=row=>row[1].split(' · ')[0]
+// Per missed encounter: minimum HP, maximum HP, minimum RAD, maximum RAD.
+const enemyDamage={
+ "Albino Deathclaw":[5,7,0,0],
+ "Albino Mongrel":[1,2,0,0],
+ "Angler":[1,3,1,2],
+ "Assaultron":[2,3,0,0],
+ "Assaultron Demon":[1,3,0,0],
+ "Assaultron Hag":[1,3,0,0],
+ "Behemoth":[5,7,0,0],
+ "Bloatfly":[0,0,1,3],
+ "Bloodbug":[0,1,1,1],
+ "Brotherhood Aspirant":[1,2,0,0],
+ "Brotherhood Paladin":[1,3,0,0],
+ "Charred Feral Ghoul":[1,2,1,3],
+ "Cybermech Eyebot":[0,2,0,0],
+ "Deathclaw":[4,6,0,0],
+ "Deathclaw Matriarch":[5,7,0,0],
+ "Enclave Colonel":[1,2,0,0],
+ "Enclave Hellfire Trooper":[1,4,0,0],
+ "Enclave Soldier":[1,3,0,0],
+ "Feral Ghoul":[1,1,1,2],
+ "Feral Ghoul Reaver":[1,1,1,2],
+ "Feral Ghoul Roamer":[1,1,1,2],
+ "Feral Ghoul Stalker":[1,1,1,2],
+ "Glowing Angler":[2,2,2,3],
+ "Glowing Mirelurk":[1,2,0,2],
+ "Glowing One":[1,1,1,6],
+ "Glowing Radroach":[0,0,1,2],
+ "Grim Trapper":[1,3,0,0],
+ "Gulper":[1,3,0,2],
+ "Gunner":[1,3,0,0],
+ "Gunner Conscript":[1,2,0,0],
+ "Gunner Mr. Gutsy":[1,2,0,0],
+ "Integrated Robobrain":[2,4,0,1],
+ "Integrated Tankbot":[4,5,0,0],
+ "Kellogg":[4,6,0,0],
+ "Laser Turret":[1,2,0,0],
+ "Legendary Deathskull Radscorpion":[1,3,2,6],
+ "Legendary Feral Ghoul Reaver":[1,1,2,4],
+ "Legendary Glowing Mirelurk":[2,3,2,4],
+ "Legendary Rust Devil":[1,6,0,0],
+ "Legendary Ruthless Trapper":[4,5,0,0],
+ "Legendary Super Mutant Warlord":[1,6,0,0],
+ "Legendary Synth Strider":[1,6,0,0],
+ "Legendary Venomous Angler":[2,3,3,4],
+ "Machinegun Turret Mk I":[1,2,0,0],
+ "Machinegun Turret Mk III":[2,2,0,0],
+ "Mirelurk Hunter":[2,2,0,1],
+ "Mirelurk King":[2,3,0,0],
+ "Mirelurk Queen":[1,3,3,5],
+ "Mirelurk Razorclaw":[1,2,0,0],
+ "Mr. Handy Dominator":[0,2,0,0],
+ "Mr. Handy Wrecker":[1,2,0,0],
+ "Officer Edwards":[1,3,0,0],
+ "Protectron Basilisk":[1,2,0,0],
+ "Protectron Devil":[1,2,0,0],
+ "Putrid Glowing One":[1,2,3,6],
+ "Rabid Mole Rat":[0,1,1,1],
+ "Rabid Radstag":[1,2,0,0],
+ "Radroach":[0,0,1,2],
+ "Radscorpion":[1,2,1,6],
+ "Raider":[1,2,0,0],
+ "Raider Scum":[0,2,0,0],
+ "Rust Devil":[0,2,0,0],
+ "Ruthless Trapper":[2,3,0,0],
+ "Servomech Eyebot":[0,2,0,0],
+ "Servomech Scrapbot":[0,2,0,0],
+ "Softshell Mirelurk":[1,2,0,0],
+ "Stalking Trapper":[1,3,0,0],
+ "Stingwing":[1,1,2,3],
+ "Stunted Yao Guai":[2,3,0,0],
+ "Super Mutant":[0,2,0,0],
+ "Super Mutant Brute":[1,2,0,0],
+ "Super Mutant Enforcer":[2,2,0,0],
+ "Super Mutant Skirmisher":[2,2,0,1],
+ "Super Mutant Suicider":[0,5,2,5],
+ "Super Mutant Warlord":[2,3,0,0],
+ "Synth":[0,2,0,0],
+ "Synth Leader":[2,3,0,0],
+ "Synth Patroller":[1,2,0,0],
+ "Synth Strider":[0,2,0,0],
+ "Trapper":[0,2,0,0],
+ "Vault Resident":[0,1,0,0],
+ "Vault Security":[1,2,0,0],
+ "Vertibird":[3,5,0,0],
+ "Vicious Wolf":[1,2,0,0],
+ "Withered Feral Ghoul":[1,1,1,2]
+}
+const rangeFor=name=>enemyDamage[name]
+const roll=(min,max)=>min+Math.floor(Math.random()*(max-min+1))
+function incoming(timeout){
+ if(timeout)return [5,0]
+ if(overseer())return [3,0]
+ if(techCheck()||ahab())return [2,0]
+ const range=!talking()&&rangeFor(enemyName(roster[kind]))
+ return range?[roll(range[0],range[1]),roll(range[2],range[3])]:[damage(q,answers),0]
+}
+function risk(){
+ if(talking()||ahab())return ''
+ const a=rangeFor(enemyName(roster[kind]))
+ if(!a)return ''
+ const span=(x,y)=>x===y?x:x+'–'+y
+ return '<div class="risk">On a miss · −'+span(a[0],a[1])+' HP <span>☢ +'+span(reduceRad(a[2]),reduceRad(a[3]))+' RAD</span></div>'
+}
 function damage(question,response){
  if(question.parts?.length>1)return question.parts.filter((p,i)=>p.a!==response[i]).length
  return 2
@@ -481,7 +641,7 @@ const level=()=>1+Math.floor(totalXP()/100)
 const cargo=['water filters','medical supplies','spare generator parts','food rations','radio batteries']
 const supply=round=>cargo[(round-1)%cargo.length]
 let packs=0,colas=0
-const inventory=()=> 'Pip-Boy [P] · '+packs+' Stimpak'+(packs===1?'':'s')+' · '+colas+' Nuka-Cola'
+const inventory=()=> 'Pip-Boy [P] · '+packs+' Stimpak'+(packs===1?'':'s')+' · '+radaway+' RadAway · '+colas+' Nuka-Cola'
 const workspace=false
 const reviewURL=workspace?'Review.html':'index.html#progress'
 const progressURL=(workspace?'../../Az104/Web%20Testing%20App/':'')+'index.html#progress'
@@ -504,7 +664,7 @@ function pip(name='status-idle'){
  return '<img class="still" src="'+wristRoot+name+'.png" alt="Pip-Boy">'
 }
 function liveStats(){
- return '<div class="live">HP '+hp+'/10 · LV '+level()+' · '+totalXP()+' XP</div><div class="livebar">STIMPAK ('+packs+') · COLA ('+colas+') · BEST '+bestXP+' XP</div>'
+ return '<div class="live">HP '+hp+'/10 · RAD '+rads+'/10 · LV '+level()+' · '+totalXP()+' XP</div><div class="livebar">STIMPAK ('+packs+') · RADAWAY ('+radaway+') · COLA ('+colas+') · BEST '+bestXP+' XP</div>'
 }
 // A detached clip must never reopen the device or replace a newer tab.
 function wristClip(box,name,done,loop=false){
@@ -560,16 +720,17 @@ function showWrist(box,special,transition='',interactive=true){
  wristClip(box,transition,ready)
 }
 function hud(old){
-return `<div class="dial"><div class="meter ${hp<=4?'warn':''}"><div class="row"><span>HP ${hp}/10</span><span>LV ${level()} · ${totalXP()} XP</span><span>CRIT ${streak%critThreshold}/${critThreshold}</span></div>${armor?'<div>◆ ARMOR · Blocks ordinary hits only</div>':''}${techCharges?'<div>◆ NEW TECH · Critical ready × '+techCharges+'</div>':''}<div class="track"><div class="hp" style="--old:${old*10}%;width:${hp*10}%"></div></div></div></div>`
+return `<div class="dial"><div class="meter ${hp<=4?'warn':''}"><div class="row"><span>HP ${hp}/10</span><span>LV ${level()} · ${totalXP()} XP</span><span>CRIT ${streak%critThreshold}/${critThreshold}</span></div>${armor?'<div>◆ ARMOR · Next hit blocks HP + RAD</div>':''}${radX?'<div>☢ RAD-X · Active this patrol</div>':''}${pipegun?'<div>◆ WACKY PIPEGUN · Retry ready</div>':''}${techCharges?'<div>◆ NEW TECH · Critical ready × '+techCharges+'</div>':''}<div class="track"><div class="hp" style="--old:${old*10}%;width:${hp*10}%"></div></div><div class="radline ${rads>=8?'high':''}"><span>☢ RAD ${rads}/10</span><div class="track" role="meter" aria-label="Radiation" aria-valuenow="${rads}" aria-valuemin="0" aria-valuemax="10"><div class="radfill" style="width:${rads*10}%"></div></div></div></div></div>`
 }
 function display(pins=false,result='',old=hp){
 const [id,name,parts,...coords]=roster[kind]
 const speech=talking()
-const clip=id>=117?'new-'+id:id>=107?'coast-'+id:id>=103?'shore-'+id:id>=95?'island-'+id:id>=86?'machine-'+id:({84:'bloodbug-lakeside',85:'bloodbug-road',77:'stalker-plaza',78:'ghoul-station',79:'reaver-legend',80:'resident-rail',81:'security-baskets',82:'officer-stairs',83:'resident-talk',70:'demon',71:'dominator',72:'devil-house',73:'devil-woods',74:'devil-legend',75:'behemoth-day',76:'behemoth-night',63:'glowing-roach',64:'roach-road',65:'raider-woods',66:'ghoul-avenue',67:'ghoul-brush',68:'ghoul-charge',69:'ghoul-crawl',53:'fly-woods',54:'roach-pipe',55:'roach-door',56:'roach-crate',57:'raider-hall',58:'scum',59:'raider-rail',60:'raider-door',61:'aspirant-talk',62:'aspirant-attack',48:'strider',49:'patroller',50:'synth',51:'legendary-strider',46:'bos-talk',47:'bos-attack',43:'queen',44:'razor-marsh',45:'legendary-glowing',42:'assaultron',41:'yao-guai',38:'bloatfly',39:'radstag',40:'gunner',32:'matriarch',33:'king',34:'glowing',35:'razor',36:'truce',22:'ghoul',23:'gutsy',24:'protectron',25:'roamer',26:'roamer-yard',27:'stalker',28:'stalker-street',29:'stalker-alley',30:'reaver',31:'ghoul-close',19:'claw',18:critical?'crit':'sting',16:'mole',17:'boss',20:critical?'mongrel-crit':'mongrel',21:critical?'skirmisher-vats':'skirmisher'})[id]
+const clip=marshAttack?'marsh-refugee':id>=117?'new-'+id:id>=107?'coast-'+id:id>=103?'shore-'+id:id>=95?'island-'+id:id>=86?'machine-'+id:({84:'bloodbug-lakeside',85:'bloodbug-road',77:'stalker-plaza',78:'ghoul-station',79:'reaver-legend',80:'resident-rail',81:'security-baskets',82:'officer-stairs',83:'resident-talk',70:'demon',71:'dominator',72:'devil-house',73:'devil-woods',74:'devil-legend',75:'behemoth-day',76:'behemoth-night',63:'glowing-roach',64:'roach-road',65:'raider-woods',66:'ghoul-avenue',67:'ghoul-brush',68:'ghoul-charge',69:'ghoul-crawl',53:'fly-woods',54:'roach-pipe',55:'roach-door',56:'roach-crate',57:'raider-hall',58:'scum',59:'raider-rail',60:'raider-door',61:'aspirant-talk',62:'aspirant-attack',48:'strider',49:'patroller',50:'synth',51:'legendary-strider',46:'bos-talk',47:'bos-attack',43:'queen',44:'razor-marsh',45:'legendary-glowing',42:'assaultron',41:'yao-guai',38:'bloatfly',39:'radstag',40:'gunner',32:'matriarch',33:'king',34:'glowing',35:'razor',36:'truce',22:'ghoul',23:'gutsy',24:'protectron',25:'roamer',26:'roamer-yard',27:'stalker',28:'stalker-street',29:'stalker-alley',30:'reaver',31:'ghoul-close',19:'claw',18:critical?'crit':'sting',16:'mole',17:'boss',20:critical?'mongrel-crit':'mongrel',21:critical?'skirmisher-vats':'skirmisher'})[id]
 const passed=result==='evaded'
 const recorded=clip&&(result==='dead'||result==='safe'||passed)&&motion()
 targets=parts.split('|').map((s,i)=>[s,coords[i*2],coords[i*2+1]])
 const down=result==='dead',safe=result==='safe',up=(down||safe)&&totalXP()%100<25
+if(marshAttack)targets=[['Head',37,40],['R. arm',13,72],['L. arm',52,78],['Torso',34,61],['Cap',34,17],['Rifle',42,83]]
 if(id===18)targets=[['Stinger',57,21],['R. claw',34,60],['L. claw',67,64],['Body',51,72],['R. leg',42,82],['L. leg',63,80]]
 if(id===19)targets=[['Head',55,29],['R. arm',37,50],['L. arm',63,44],['Torso',46,39],['R. leg',38,68],['L. leg',54,60]]
 targets.forEach((t,i)=>t.push(i))
@@ -578,6 +739,8 @@ const home=!pins&&!result
 let content=home?'<img class="still" style="object-fit:cover" src="patrol-media/reel/vault-boy.png" alt="Vault Boy winking and giving a thumbs-up">':photo(id)
 if(passed)content+='<div class="kill">SAFE PASSAGE · SKIPPED</div>'
 if(result==='engaged')content+='<div class="kill">'+(ahabFirstCorrect?'FIRST HIT · +25 XP':'AHAB IS CHARGING')+'</div>'
+if(result==='missed')content+='<div class="kill">WACKY PIPEGUN · SECOND CHANCE</div>'
+if(result==='protected')content+='<div class="kill">RAD-X · NO DAMAGE</div>'
 if(result==='blocked')content+='<div class="kill">ARMOR ABSORBED THE HIT</div>'
 if(safe)content=photo(id===36?37:id)+'<div class="kill">' + (techCheck()?'NEW TECH':'SAFE PASSAGE') + ' · +25 XP</div>'
 if(pins&&!speech){
@@ -590,22 +753,25 @@ if(pins&&!speech){
 }
 if(result==='hurt')content+='<div class="injury"><video muted loop playsinline poster="patrol-media/clear/injured.png" src="patrol-media/clear/injured.mp4" aria-label="Vault Boy walking with his arm in a sling"></video></div>'
 if(down){
-content+=`<canvas></canvas><div class="endshot"><div class="kill">${critical?'★ CRITICAL STRIKE':[34,35].includes(id)?'PATH CLEARED':id===96?'TARGET HIT':[17,75,76].includes(id)?'BOSS HIT':'TARGET ELIMINATED'}<br><small>${name.toUpperCase()} &nbsp; +25 XP</small></div></div>`
+content+=`<canvas></canvas><div class="endshot"><div class="kill">${marshAttack?'PIPEGUN RECOVERED':critical?'★ CRITICAL STRIKE':[34,35].includes(id)?'PATH CLEARED':id===96?'TARGET HIT':[17,75,76].includes(id)?'BOSS HIT':'TARGET ELIMINATED'}<br><small>${name.toUpperCase()} &nbsp; +25 XP</small></div></div>`
 }
-scene.innerHTML=`<div class="frame ${result}"><div class="row status"><span>${speech?'SPEECH':pins?'V.A.T.S.':result==='hurt'?'STAT':'VAULT 104'}</span><span>${result==='hurt'?'DAMAGE −'+(old-hp)+' HP':home?'READY FOR PATROL':name.toUpperCase()}</span></div><div class="screen">${content}</div>${hud(old)}</div>
+scene.innerHTML=`<div class="frame ${result}"><div class="row status"><span>${speech?'SPEECH':pins?'V.A.T.S.':result==='hurt'?'STAT':'VAULT 104'}</span><span>${result==='hurt'?lastDamage:home?'READY FOR PATROL':name.toUpperCase()}</span></div><div class="screen">${content}</div>${hud(old)}</div>
 <div class="row tools"><button id="stat">${inventory()}</button>${(down||safe||passed)&&clip?'<button class="replay" id="replay">↻ Replay</button>':''}<small id="scoreLabel">${attempted()||!pins?scoreLabel():brotherhood()?'CHECKPOINT':id===151?'NEW TECH':id===83?'VAULT 81':speech?'MARSH ROAD':'LOCK TARGET'}</small></div>
 ${up?'<div class="level">★ LEVEL UP &nbsp; // &nbsp; LEVEL '+level()+' <button id="stats">S.P.E.C.I.A.L.</button></div>':''}
-<dialog id="device"><div class="row"><small>PIP-BOY · LV ${level()} · ${totalXP()} XP</small><button id="close">Close ×</button></div><div class="screen">${pip()}</div><div class="row aid"><button id="health">Status</button><button id="cola">Nuka-Cola</button><button id="stim">Stimpak</button><button id="special">S.P.E.C.I.A.L.</button></div></dialog>`
+<dialog id="device"><div class="row"><small>PIP-BOY · LV ${level()} · ${totalXP()} XP</small><button id="close">Close ×</button></div><div class="screen">${pip()}</div><div class="row aid"><button id="health">Status</button><button id="cola">Nuka-Cola</button><button id="stim">Stimpak</button><button id="cleanse">RadAway</button><button id="special">S.P.E.C.I.A.L.</button></div></dialog>`
 const device=$('device'),view=device.querySelector('.screen')
 let injecting=false,closing=false
-const canHeal=()=>run>=2&&packs>0&&hp>0&&hp<10&&!injecting&&!closing
-const canDrink=()=>colas>0&&hp>0&&hp<10&&!injecting&&!closing
+const canHeal=()=>packs>0&&hp>0&&hp<10&&!injecting&&!closing
+const canDrink=()=>colas>0&&alive()&&hp<10&&!injecting&&!closing
+const canCleanse=()=>radaway>0&&rads>0&&alive()&&!injecting&&!closing
 const refreshStim=()=>{
+ $('cleanse').disabled=!canCleanse()
+ $('cleanse').textContent='RadAway ('+radaway+')'+(rads===0?' · No RAD':radaway?' −'+Math.min(3,rads)+' RAD':'')
  $('cola').disabled=!canDrink()
- $('cola').textContent='Nuka-Cola ('+colas+')'+(hp===10?' · Full HP':colas?' +1 HP':'')
+ $('cola').textContent='Nuka-Cola ('+colas+')'+(hp===10?' · Full HP':colas?' · '+colaEffect()+(rads===9&&!radX?' · LETHAL':''):'')
  $('stim').disabled=!canHeal()
  if(injecting){$('stim').textContent='Stimpak ('+packs+')';$('cola').textContent='Nuka-Cola ('+colas+')';return}
- $('stim').textContent='Stimpak ('+packs+')'+(run<2?' · Unlocks on patrol 2':hp===10?' · Full HP':packs?' +'+Math.min(2,10-hp)+' HP':'')
+ $('stim').textContent='Stimpak ('+packs+')'+(hp===10?' · Full HP':packs?' +'+Math.min(2,10-hp)+' HP':'')
 }
 refreshStim()
 function closeDevice(){
@@ -638,6 +804,29 @@ $('special').onclick=()=>open(true)
 $('close').onclick=lower
 device.oncancel=e=>{e.preventDefault();lower()}
 device.onclose=()=>{if(!device.open){closing=false;injecting=false;view.replaceChildren()}}
+$('cleanse').onclick=()=>{
+ if(deadline&&Date.now()>=deadline){fire();return}
+ if(!canCleanse())return
+ injecting=true
+ const removed=Math.min(3,rads)
+ rads-=removed;radaway--
+ cue('raduse')
+ refreshStim()
+ scene.querySelector('.dial').outerHTML=hud(hp)
+ $('stat').textContent=inventory()
+ view.replaceChildren()
+ showWrist(view,false,'',false)
+ view.insertAdjacentHTML('beforeend','<div class="dose" role="status"><span>☢ RAD '+rads+'/10 <b>−'+removed+'</b></span><span>RADAWAY ('+radaway+')</span></div>')
+ if(result==='hurt'){
+  const main=scene.querySelector('.frame .screen')
+  main.querySelector('.reel')?.remove()
+  main.querySelector('.injury')?.remove()
+  main.querySelector('.still').style.filter='none'
+  scene.querySelector('.status span:last-child').textContent='RADAWAY · −'+removed+' RAD'
+ }
+ const done=setTimeout(()=>{if(device.open&&injecting)closeDevice()},1500)
+ device.addEventListener('close',()=>clearTimeout(done),{once:true})
+}
 $('stim').onclick=()=>heal(false)
 $('cola').onclick=()=>heal(true)
 function heal(drink){
@@ -645,24 +834,34 @@ function heal(drink){
  if(!(drink?canDrink():canHeal()))return
  injecting=true
  const restored=drink?1:Math.min(2,10-hp)
- if(drink)colas--
+ if(drink){colas--;rads+=reduceRad(1)}
  else packs--
  hp+=restored
+ if(drink&&!alive()){
+  locked=true
+  stopFuse()
+  lastDamage='Nuka-Cola · +1 HP · +1 RAD'
+  closeDevice()
+  cue('rad',.52)
+  showEnding(()=>finish())
+  return
+ }
  refreshStim()
  scene.querySelector('.dial').outerHTML=hud(hp)
  $('scoreLabel').textContent=scoreLabel()
  $('stat').textContent=inventory()
  const main=scene.querySelector('.frame .screen')
- if(result==='hurt'){main.querySelector('.reel')?.remove();main.querySelector('.injury')?.remove();main.querySelector('.still').style.filter='none';scene.querySelector('.status span:last-child').textContent='HEALED +'+restored+' HP'}
+ if(result==='hurt'){main.querySelector('.reel')?.remove();main.querySelector('.injury')?.remove();main.querySelector('.still').style.filter='none';scene.querySelector('.status span:last-child').textContent='HEALED +'+restored+' HP'+(drink?' · +'+reduceRad(1)+' RAD':'')}
  if(drink){consume(view,true,hp-restored,closeDevice);return}
  view.replaceChildren()
+ cue('stim')
  film(view,'stimpak-use',closeDevice)
  if(device.open)view.insertAdjacentHTML('beforeend','<div class="dose" role="status"><span>HP '+hp+'/10 <b>+'+restored+'</b></span><span>STIMPAK ('+packs+')</span><span>COLA ('+colas+')</span></div>')
 }
 const screen=scene.querySelector('.frame .screen')
-if(id===151&&pins&&!part&&motion())film(screen,'new-151')
-if(id===83&&pins&&!part)film(screen,'resident-greet')
-if(id===36&&pins&&!part)film(screen,'guard')
+if(id===151&&pins&&!part&&!retry&&motion())film(screen,'new-151')
+if(id===83&&pins&&!part&&!retry)film(screen,'resident-greet')
+if(id===36&&pins&&!part&&!marshAttack&&!retry)film(screen,'guard')
 if(result==='hurt'&&motion()){
  const injury=screen.querySelector('.injury')
  const walk=injury.querySelector('video')
@@ -678,7 +877,7 @@ if(result==='hurt'&&motion()){
   injury.hidden=true
   film(screen,id===61||id===62?'aspirant-hit':'bos-hit',showDamage)
  }else showDamage()
- 
+
 }
 if($('replay'))$('replay').onclick=()=>film(screen,clip,null,true)
 if(up)$('stats').onclick=()=>open(true)
@@ -760,12 +959,13 @@ function bankProgress(i){
 let completedBank=null
 function showEnding(resume){
  if(!completedBank){resume();return}
+ cue('war')
  const [name,pool]=completedBank
  completedBank=null
  const dialog=$('epilogue')
  $('endingTitle').textContent=name+' · Bank complete'
- $('endingStats').textContent=pool.length+' of '+pool.length+' questions answered · '+totalXP()+' XP this run · '+hp+'/10 HP'
- $('road').textContent=!hp?'See results':n===9?'Return to Vault 104':'Continue patrol'
+ $('endingStats').textContent=pool.length+' of '+pool.length+' questions answered · '+totalXP()+' XP this run · '+hp+'/10 HP · '+rads+'/10 RAD'
+ $('road').textContent=!alive()?'See results':n===9?'Return to Vault 104':'Continue patrol'
  dialog.onclose=()=>{dialog.onclose=null;resume()}
  dialog.showModal()
 }
@@ -794,8 +994,8 @@ function loadJournal(){
  }catch{}
  return data
 }
-let journal=loadJournal(),studyBonus=0,firstAnswer=true
-const totalXP=()=>totalHits()*25+studyBonus
+let journal=loadJournal(),retryXP=0,studyBonus=0,firstAnswer=true
+const totalXP=()=>totalHits()*25+studyBonus+retryXP
 function persist(){
  try{localStorage.setItem(studyKey,JSON.stringify(journal))}
  catch{if(!$('storageWarning'))document.body.insertAdjacentHTML('afterbegin','<p role="alert" id="storageWarning">Browser storage unavailable. Study rewards and question history will last only on this page.</p>')}
@@ -841,7 +1041,7 @@ function scrounge(){
   return '<div class="studyRow"><label><input type="checkbox" data-study="'+id+'" '+(done?'checked disabled':'')+'> Studied '+id+'</label><details><summary>'+m.q+'</summary>'+context+'<p><strong>'+solution(m)+'</strong></p>'+(m.x||'')+'</details></div>'
  }).join('')
  return '<section class="scrounge"><div class="row"><span class="tag">Study · Last run</span><a id="reviewCards" href="'+reviewURL+'" target="_blank" rel="noopener">Review ↗</a></div>'+
- '<p>Open a missed question to review it. Mark it studied once for 1 Nuka-Cola (+1 HP) and 12.5 XP.</p><strong id="studyTotal" aria-live="polite">'+studySummary()+'</strong>'+
+ '<p>Open a missed question to review it. Mark it studied once for 1 Nuka-Cola (+1 HP, +1 RAD when consumed) and 12.5 XP.</p><strong id="studyTotal" aria-live="polite">'+studySummary()+'</strong>'+
  (list||'<p>No missed questions to study.</p>')+'</section>'
 }
 document.addEventListener('change',e=>{
@@ -864,17 +1064,20 @@ document.addEventListener('change',e=>{
   scene.querySelector('.dial').outerHTML=hud(hp)
   $('device').querySelector('small').textContent='PIP-BOY · LV '+level()+' · '+totalXP()+' XP'
  }
- if(earned)xpAward(12.5,journal.pending*12.5,box.closest('.studyRow'))
+ if(earned)xpAward(12.5,journal.pending*12.5,box.closest('.studyRow'),true)
 })
-const chime=new Audio('patrol-media/reel/xp.mp3?v=4a802544')
-function xpAward(amount,total,host=scene.querySelector('.meter')){
- chime.currentTime=0
- chime.play().catch(()=>{})
+function xpAward(amount,total,host=scene.querySelector('.meter'),pickedUpCola=false){
+ if(!muted){
+  if(pickedUpCola)pendingColas++
+  for(const key of ['cola-1','cola-2'])sounds.get(key)?.pause()
+  cue('xp',.44).onended=playNextCola
+ }
  $('xpAward')?.remove()
  const notice=document.createElement('div')
  notice.id='xpAward'
  const before=(total-amount)%100,after=total%100,up=before+amount>=100
  const levelNow=1+Math.floor(total/100)
+ if(up){setTimeout(()=>{if(notice.isConnected)cue('level',.33)},900)}
  const gain='+'+amount+' XP'
  notice.innerHTML='<div class="xpLine"><span></span><span></span><span></span></div>'+
   '<div class="xpTrack" role="progressbar" aria-label="XP toward next level" aria-valuemin="0" aria-valuemax="100"><i></i></div>'+
@@ -924,14 +1127,17 @@ function xpAward(amount,total,host=scene.querySelector('.meter')){
  frame(start)
 }
 function consume(view,drink,old,done){
+ if(drink){const sip=cue('drink');if(sip)sip.onended=radX?null:()=>cue('rad',.35)}else cue('eat')
  view.replaceChildren()
  const end=()=>{view.replaceChildren();done()}
  film(view,drink?'drink':'eat',end)
  if(!view.querySelector('video'))return
- view.insertAdjacentHTML('beforeend','<div class="food"><b>'+(drink?'Nuka-Cola':'Caravan Lunch')+'</b><span>'+(drink?colas+' left':'Vault 104')+'</span><strong>'+(hp>old?'+1 HP':'Full HP')+'</strong><footer>HP '+hp+'/10 &nbsp; LV '+level()+' &nbsp; '+totalXP()+' XP</footer><em>'+(drink?'DRINK':'EAT')+' &nbsp; · &nbsp; '+old+' → '+hp+' HP</em></div>')
+ view.insertAdjacentHTML('beforeend','<div class="food"><b>'+(drink?'Nuka-Cola':'Caravan Lunch')+'</b><span>'+(drink?colas+' left':'Vault 104')+'</span><strong>'+(drink?colaEffect():hp>old?'+1 HP':'Full HP')+'</strong><footer>HP '+hp+'/10 &nbsp; LV '+level()+' &nbsp; '+totalXP()+' XP</footer><em>'+(drink?'DRINK':'EAT')+' &nbsp; · &nbsp; '+old+' → '+hp+' HP'+(drink?' · RAD '+rads+'/10':'')+'</em></div>')
 }
 
 function lobby(){
+ retryXP=0;radX=pipegun=retry=marshAttack=false
+ silence();rads=radaway=0;lastDamage=""
  techCharges=0
 stopFuse()
 completedBank=null
@@ -940,10 +1146,11 @@ locked=true;packs=0;streak=0;hits=0;hp=10;studyBonus=0;updateBest();kind=0;colas
 scene.insertAdjacentHTML('beforeend',scrounge())
 
 panel.innerHTML=`<div class="tag">V.A.T.S. &nbsp; / &nbsp; Vault 104</div><h1>Fallout</h1>
-<p>Survive ten encounters. In combat, aim at a body part to choose your answer. Mixed patrols end with a random boss. Half the time, you’ll also meet a settler, the Vault 81 Overseer or the Brotherhood along the way. Choose Vault 81 for a guaranteed Overseer check.</p>
+<p>Survive ten encounters. In combat, aim at a body part to choose your answer. Mixed patrols end with a random boss. Half the time, you’ll also meet a refugee, Jezebel, the Vault 81 Overseer or the Brotherhood along the way. Choose Vault 81 for a guaranteed Overseer check.</p>
 <p class="tag">Personal best · ${bestXP} XP</p>
-<p>Start with <b>10 HP</b>. A miss costs 2 HP, or 1 HP per wrong part on multipart questions. At zero HP your run ends. Survive ten encounters for a caravan lunch (+1 HP). Your health carries over.</p>
-<p>Each correct answer earns 25 XP. Every four correct answers in a row earn a critical hit and a Stimpak. A Super Mutant Suicider gives you 60 seconds to finish the question. If time runs out, you lose 5 HP. From patrol 2, press P to restore up to 2 HP per dose. Only answers count toward your quiz score.</p>
+<p>Start with <b>10 HP</b> and <b>0 RAD</b>. You die at 0 HP or 10 RAD. Both carry between patrols. Caravan lunch restores 1 HP. Nuka-Cola restores 1 HP and adds 1 RAD unless Rad-X is active.</p>
+<p>Enemy damage rolls independently for HP and RAD. A missed combat question triggers one roll per damage type, even on multipart questions. Suicider timeouts cost 5 HP.</p>
+<p>Earn 25 XP per correct answer. Every fourth consecutive correct answer earns a critical. Each critical lets you choose a Stimpak (+2 HP) or RadAway (−3 RAD). Press P to use supplies from patrol 1.</p>
 <label class="tag" for="bank">Question bank</label><select id="bank">${[0,challengeStart,challengeStart+1,...banks.slice(1,challengeStart).map((_,i)=>i+1)].map(i=>{const [label,pool]=banks[i];return `<option value="${i}" ${i==bank?'selected':''}>${label} (${pool.length})</option>`}).join('')}</select><small class="bank-note" id="bankNote" aria-live="polite"></small>
 <label class="tag" for="enemies">Encounters</label><select id="enemies"><option value="mixed">Mixed patrol · Random enemies &amp; bosses</option><option value="fort" ${patrolMode==="fort"?"selected":""}>Fort Hagen · Jezebel, Synths &amp; Kellogg</option><option value="robobrains" ${patrolMode==="robobrains"?"selected":""}>Robobrain Patrol · Both Robobrains &amp; Tankbot</option><option value="gunners" ${patrolMode==="gunners"?"selected":""}>Gunners &amp; Rogue Robots · 10 encounters</option><option value="vault" ${patrolMode==="vault"?"selected":""}>Vault 81 · Overseer checkpoint &amp; Ghouls</option><option value="rust" ${patrolMode==="rust"?"selected":""}>Rust Devil Patrol · Robots &amp; Behemoths</option><option value="ruins" ${patrolMode==="ruins"?"selected":""}>Ruins Patrol · Glowing Radroach, Raiders &amp; Ghouls</option><option value="bunker" ${patrolMode==="bunker"?"selected":""}>Bunker Patrol · Radroaches, Raiders &amp; Brotherhood</option><option value="synth" ${patrolMode==="synth"?"selected":""}>Synth Patrol · All five Synth types</option><option value="marsh" ${patrolMode==="marsh"?"selected":""}>Marsh Patrol · Mirelurks, checkpoint &amp; Queen</option><option value="reel" ${patrolMode==="reel"?"selected":""}>Robots &amp; Ghouls · 10 encounters</option></select>
 <button class="go wide" id="start">Start patrol →</button><small>Answers save to <a href="${progressURL}" target="_blank" rel="noopener">Progress ↗</a> in this browser</small>`
@@ -958,6 +1165,8 @@ $('bank').onchange()
 $('start').onclick=()=>{bank=+$('bank').value;patrolMode=$('enemies').value;start()}
 }
 function start(){
+ retryXP=0;armor=pipegun=false
+ silence();rads=radaway=0;lastDamage=""
  techCharges=0
  completedBank=null
  if(challengeBank(bank))patrolMode="mixed"
@@ -1050,7 +1259,7 @@ if(patrolMode==='reel'&&run%2===0){
  const extras=streetGhouls.filter(i=>!order.includes(i))
  order=order.map(i=>i===1||i===18?extras.pop():i)
 }
-armor=false
+radX=false
 evaded=0
 deck=nextDeck(banks[bank][1])
 n=hits=0;misses=[];$('reset').hidden=false;loadQuestion()}
@@ -1082,8 +1291,13 @@ function tickFuse(){
  }
 }
 function loadQuestion(){
+ retry=marshAttack=false
  stopFuse()
  q=deck[n];kind=order[n];part=0;answers=[];queued=[];layouts=[]
+ sounds.get('brotherhood')?.pause()
+ sounds.get('boss')?.pause()
+ if(brotherhood()&&talking())cue('brotherhood')
+ else if(n===9&&!talking())cue('boss',.43)
  if(roster[kind][0]===97){
   deadline=Date.now()+60000
   fuseInterval=setInterval(tickFuse,150)
@@ -1093,7 +1307,8 @@ function loadQuestion(){
 const count=()=>q.type==='o'?q.items.length:q.type==='m'?q.a.length:1
 const last=()=>!q.parts||part===q.parts.length-1
 function evadeCheckpoint(){
- if(locked||!brotherhood()||!talking()||run<2||part||evaded)return
+ sounds.get('brotherhood')?.pause()
+ if(retry||locked||!brotherhood()||!talking()||run<2||part||evaded)return
  locked=true
  evaded=1
  // Before reusing any old questions, give a skipped final question another encounter.
@@ -1113,31 +1328,37 @@ let list=q.parts?q.parts[part].o:q.items?[...q.items,...q.pool]:q.o
 // Keep repeated answer lists mapped to the same limbs across parts and undo.
 const matching=q.parts?.findIndex(p=>p.o.length===list.length&&p.o.every((text,i)=>text===list[i]))
 const layout=matching>=0?layouts[matching]:null
-options=layout||shuffle(list.map((text,id)=>({text,id})))
+options=layout||(retry&&layouts[part])||shuffle(list.map((text,id)=>({text,id})))
 if(q.parts)layouts[part]=options
 display(true)
 const speech=talking()
 panel.innerHTML=`<div class="row"><span class="tag">${challengeBank(bank)?banks[bank][0]+' · ':''}Patrol ${run} · Encounter ${n+1} / 10</span><small>${q.id} · ${EXAM.domains.find(d=>d.id===q.d).name}</small></div>
+${risk()}
 ${run>1&&n===0?'<p class="tag">Supply run · Recover '+supply(run)+' for Vault 104</p>':''}
-${brotherhood()&&talking()&&!part?`<div class="feedback"><strong>Brotherhood of Steel · Checkpoint</strong>
+${retry?'<div class="prize">WACKY PIPEGUN · Second chance<p>Answer again to avoid the consequences. Your original miss stays in Progress. A correct retry earns 25 XP without restoring your streak.</p></div>':''}
+${brotherhood()&&talking()&&!part&&!retry?`<div class="feedback"><strong>Brotherhood of Steel · Checkpoint</strong>
 <p>“State your business, Vault Dweller.”</p>
-<p>${run>=2?'Skip without credit, or attack and answer correctly to earn armor against your next hit.':'Answer below to talk your way out, or attack and answer in V.A.T.S. Free passage and armor unlock on patrol 2.'}</p>
+<p>${run>=2?'Skip without credit, or attack and answer correctly to block the next hit, including RAD and special penalties. Unused armor carries over.':'Answer below to talk your way out, or attack and answer in V.A.T.S. Free passage and armor unlock on patrol 2.'}</p>
 <div class="row"><button id="talk">${run>=2?'Talk your way out · Skip':'Talk your way out'}</button><button id="attack">Attack</button></div></div>`:brotherhood()&&!talking()?'<div class="tag">Brotherhood of Steel · Attack</div>':''}
-${techCheck()?'<div class="feedback"><strong>Jezebel · Speech check</strong><p>Convince Jezebel to share New Tech. Your next successful shot gets a critical. If your streak already earns one, the bonus carries forward. Fail and you immediately lose 2 HP through armor. Answer both Ahab questions correctly to avoid another 2 HP hit.</p></div>':''}
+${techCheck()?'<div class="feedback"><strong>Jezebel · Speech check</strong><p>Convince Jezebel to clear all radiation and share New Tech. Your next successful shot gets a critical. If your streak already earns one, the bonus carries forward. Fail and you immediately risk 2 HP. Answer both Ahab questions correctly to avoid another 2 HP hit.</p></div>':''}
 ${ahab()?'<div class="feedback"><strong>Ahab · Shot '+(openingShot()?'1':'2')+' of 2</strong><p>Answer both questions correctly to avoid a single 2 HP hit after the second shot. '+(openingShot()?'':ahabFirstCorrect?'First shot landed.':'First shot missed. You can still earn XP.')+'</p></div>':''}
-${overseer()?'<div class="feedback"><strong>Vault 81 Overseer · Speech check</strong><p>The Overseer stops you at the entrance. Pass her check to earn <b>1 Nuka-Cola</b>. Fail and you lose <b>3 HP</b> through armor. Vault 81 will attack until the boss arrives.</p></div>':''}
+${overseer()?'<div class="feedback"><strong>Vault 81 Overseer · Speech check</strong><p>The Overseer stops you at the entrance. Pass her check to earn <b>1 Nuka-Cola</b>. Fail and you risk <b>3 HP</b>. Vault 81 will attack until the boss arrives.</p></div>':''}
 ${deadline?'<div class="fuse"><div>SUICIDER · BOMB ARMED<small>Submit the full answer in time or lose 5 HP.</small></div><time id="fuseClock" role="timer">1:00</time></div>':''}
-${kind===23?'<div class="feedback"><strong>Lower your weapon.</strong> A settler guards the only dry road across the marsh. She needs help with a problem at the relay station. Give her the right advice to earn her trust.</div>':''}
+${refugee()?(marshAttack?'<div class="feedback"><strong>Marsh refugee · Attack</strong><p>Answer correctly to take the Wacky Pipegun. It offers one retry on your next wrong answer.</p></div>':'<div class="feedback"><strong>Marsh refugee · Speech check</strong><p>Help her repair the relay to receive one RadAway and activate Rad-X for the rest of this patrol. Each 1 RAD hit becomes 0. Larger hits become 1 RAD.</p>'+(!part&&!retry?'<div class="row"><button id="helpRefugee">Talk your way out</button><button id="raidRefugee">Attack · Wacky Pipegun</button></div>':'')+'</div>'):''}
 ${q.c?`<details><summary>Case file · ${q.c.title}</summary>${q.c.tabs.map(([k,v])=>'<h3>'+k+'</h3>'+v).join('')}</details>`:''}
 ${q.stem?'<div class="stem">'+q.stem+'</div>':''}
 <div class="question">${q.q}</div>
-${q.parts?`<p>Part ${part+1} of ${q.parts.length} • ${q.parts[part].l}${q.parts.length>1?" · 1 HP per missed part":""}</p>`:''}
+${q.parts?`<p>Part ${part+1} of ${q.parts.length} • ${q.parts[part].l}${q.parts.length>1&&!risk()&&!ahab()&&!overseer()&&!techCheck()?" · 1 HP per missed part":""}</p>`:''}
 <small>${q.items?'Select '+count()+' actions in order':speech?(count()>1?'Choose '+count()+' replies':'Choose your reply'):count()>1?'Select '+count()+' targets':'Select one numbered target'} · Use 1–${options.length} or click${speech?'':' · ← → Aim'}</small>
 ${options.map((o,i)=>`<button class="choice" data-pick="${i}"><b>${i+1} ${targets[i][0]}</b><span>${o.text}</span></button>`).join('')}
 <div class="row controls"><button id="undo">${part?'Previous part':'Clear'}</button><button class="go" id="fire">${last()?(speech?'Reply':'Fire'):'Next part'} ↵</button></div>`
+if($('helpRefugee')){
+ $('helpRefugee').onclick=()=>{$('helpRefugee').parentElement.remove();document.querySelector('.choice').focus()}
+ $('raidRefugee').onclick=()=>{cue('karma');marshAttack=true;round()}
+}
 if($('talk')){
  $('talk').onclick=run>=2?evadeCheckpoint:()=>{$('talk').closest('.feedback').innerHTML='<strong>Brotherhood of Steel · Talk your way out</strong><p>Give the guard the right answer to get through.</p>';document.querySelector('.choice').focus()}
- $('attack').onclick=()=>{kind=kind===47?48:33;round()}
+ $('attack').onclick=()=>{sounds.get('brotherhood')?.pause();cue('karma');kind=kind===47?48:33;round()}
 }
 $('fire').onclick=fire
 $('undo').onclick=()=>{if(part){part--;answers.pop();queued.pop();round()}else{chosen=[];sync()}}
@@ -1184,45 +1405,100 @@ if(!timedOut){
 }
 locked=true
 stopFuse()
-let ok=!timedOut&&correct(q,answers),old=hp
-saveResponse(timedOut)
-recordQuestion(ok)
-streak=ok?streak+1:0
+const ok=!timedOut&&correct(q,answers)
+ if(!retry){
+  saveResponse(timedOut)
+  recordQuestion(ok)
+  streak=ok?streak+1:0
+  if(!ok)misses.push(q)
+ }
+ sounds.get('brotherhood')?.pause();sounds.get('boss')?.pause()
+ if(!ok&&!timedOut&&pipegun&&!retry){
+  pipegun=false
+  critical=false
+  display(false,'missed')
+  panel.innerHTML='<div class="tag">Wacky Pipegun · One shot</div><h2>Second chance</h2><div class="feedback"><p>Your first answer was incorrect and is saved for review. Try again for 25 XP and a chance to avoid damage. This uses your one shot. Skipping forfeits it.</p></div><button class="go wide" id="retryShot">Try again →</button><button id="acceptMiss">Accept miss</button>'
+  $('retryShot').onclick=()=>{
+   retry=true;part=0;answers=[];queued=[]
+   layouts[0]??=options
+   round()
+  }
+  $('acceptMiss').onclick=()=>resolveShot(false,false)
+  window.scrollTo(0,0)
+  return
+ }
+ resolveShot(ok,timedOut)
+}
+function resolveShot(ok,timedOut){
+ const old=hp,oldRad=rads,earned=ok&&!retry
  const speech=talking(),first=openingShot()
- const naturalCrit=streak>0&&streak%critThreshold===0
- const techUsed=ok&&!speech&&!naturalCrit&&techCharges>0
+ const naturalCrit=earned&&streak%critThreshold===0
+ const techUsed=earned&&!speech&&!naturalCrit&&techCharges>0
  if(techUsed)techCharges--
  critical=naturalCrit||techUsed
- if(naturalCrit)packs++
  if(techCheck()){
-  if(ok)techCharges++
+  if(ok){techCharges++;rads=0}
   else order[n+1]=order[n+2]=133
  }
  // Both answers count independently. Resolve Ahab's attack only after shot two.
  if(first)ahabFirstCorrect=ok
  const hit=ahab()?!first&&(!ahabFirstCorrect||!ok):!ok
- const blocked=hit&&!timedOut&&!overseer()&&!techCheck()&&armor&&run>=2
+ const [physical,rawRad]=hit?incoming(timedOut):[0,0]
+ const exposure=reduceRad(rawRad)
+ const blocked=hit&&armor&&(physical>0||exposure>0)
+ const protectedByRadX=hit&&physical===0&&rawRad>0&&!exposure
  if(ok){
   if(overseer())colas++
-  hits++
+  if(earned)hits++
+  else retryXP+=25
   updateBest()
   if(brotherhood()&&!speech&&run>=2)armor=true
- }else{
-  if(overseer())vaultAlarm()
-  misses.push(q)
- }
+  if(refugee()){
+   if(marshAttack)pipegun=true
+   else{radX=true;radaway++;cue('radpick')}
+  }
+ }else if(overseer())vaultAlarm()
  if(blocked)armor=false
- else if(hit)hp=Math.max(0,hp-(ahab()||techCheck()?2:timedOut?5:overseer()?3:damage(q,answers)))
- if(!hp){if(ok)xpAward(25,totalXP());showEnding(()=>finish(timedOut));return}
- display(false,first?'engaged':blocked?'blocked':hit?'hurt':speech?'safe':'dead',old)
- if(ok)xpAward(25,totalXP())
+ else if(hit){
+  hp=Math.max(0,hp-physical)
+  rads=Math.min(10,rads+exposure)
+  lastDamage=[physical?'−'+physical+' HP':'',exposure?'+'+exposure+' RAD':''].filter(Boolean).join(' · ')||'No damage'
+  if(!protectedByRadX)cue(attackSound(),.55)
+  if(exposure)cue('rad',.52)
+  if(overseer()||timedOut)cue('alarm')
+ }
+ if(ok){
+  if(techCheck())cue('tech')
+  if(critical)cue('crit',.55)
+  else if(!speech)cue('shot',.38)
+ }
+ if(!alive()){sounds.get('level')?.pause();if(ok)xpAward(25,totalXP());showEnding(()=>finish(timedOut));return}
+ display(false,blocked?'blocked':protectedByRadX?'protected':hit?'hurt':first?'engaged':speech?'safe':'dead',old)
+ if(ok)xpAward(25,totalXP(),undefined,overseer())
 const key=timedOut?'<p>Time expired. No answer submitted.</p><strong>Correct · '+solution(q)+'</strong>':q.parts?q.parts.map((p,i)=>`<p>${p.l} — ${p.o[answers[i]]===p.o[p.a]?'✓':'You chose '+p.o[answers[i]]+' →'} <strong>${p.o[p.a]}</strong></p>`).join(''):
 `<p>You chose · ${q.items?answers.join(' → '):answers.map(i=>q.o[i]).join(' + ')}</p><strong>Correct · ${solution(q)}</strong>`
-panel.innerHTML=`<div role="status"><div class="tag">Encounter ${n+1} / 10</div><h2>${techCheck()?(ok?'New Tech acquired':'Ahab activated · −2 HP'):first?(ok?'First hit':'First shot missed'):ahab()&&hit?(blocked?'Armor absorbed the hit':'Ahab strikes · −'+(old-hp)+' HP'):timedOut?'Detonation · −5 HP':blocked?'Armor absorbed the hit':speech?(ok?'Safe passage':brotherhood()?'Under fire · −'+(old-hp)+' HP':overseer()?'Vault alarm · −3 HP':'Detour · −'+(old-hp)+' HP'):ok?(critical?'Critical hit':[34,35].includes(roster[kind][0])?'Path cleared':roster[kind][0]===96?'Target hit':[9,61,62,68,136].includes(kind)?'Boss hit':'Target down'):'−'+(old-hp)+' HP'}</h2></div>
-${techCheck()?(ok?'<p>Jezebel upgrades your weapon. Your bonus critical is ready.</p>':'<p>Jezebel calls Ahab. Answer both of the next two questions correctly to avoid losing another 2 HP.</p>'):ahab()?'<p>Shot '+(first?'1':'2')+' of 2 · '+(ok?'Correct · +25 XP':'Incorrect')+(first?' · One shot remaining.':'')+'</p>':brotherhood()?(ok?(brotherhood()&&talking()?'<p>The guard lets you pass.</p>':armor?'<p>Armor plating recovered. Your next ordinary miss costs no HP. Failed Overseer and Jezebel checks and Suicider timeouts bypass armor. It still counts as a missed answer.</p>':'<p>Checkpoint cleared. Armor unlocks on patrol 2.</p>'):'<p>The guard opens fire.</p>'):overseer()?(ok?'<p>The Overseer waves you through and hands you <strong>1 Nuka-Cola</strong>.</p>':'<p>The Overseer sounds the alarm. Vault 81 residents and security will attack until the boss arrives.</p>'):speech?(ok?'<p>She lowers her rifle and lets you cross. Follow the road to the docks.</p>':'<p>You back away peacefully. You wade through the irradiated shallows.</p>'):''}
+panel.innerHTML=`<div role="status"><div class="tag">Encounter ${n+1} / 10</div><h2>${blocked?'Armor absorbed the hit':protectedByRadX?'Rad-X prevented exposure':retry&&ok?'Second shot landed':techCheck()?(ok?'New Tech acquired':'Ahab activated · −2 HP'):first?(ok?'First hit':'First shot missed'):ahab()&&hit?'Ahab strikes · −'+(old-hp)+' HP':timedOut?'Detonation · −5 HP':speech?(ok?'Safe passage':brotherhood()?'Under fire · −'+(old-hp)+' HP':overseer()?'Vault alarm · −3 HP':'Detour · −'+(old-hp)+' HP'):ok?(critical?'Critical hit':[34,35].includes(roster[kind][0])?'Path cleared':roster[kind][0]===96?'Target hit':[9,61,62,68,136].includes(kind)?'Boss hit':'Target down'):lastDamage}</h2></div>
+${techCheck()?(ok?'<p>Jezebel cleared all radiation. RAD '+oldRad+' → 0. Your New Tech bonus critical is ready.</p>':'<p>Jezebel calls Ahab. Answer both of the next two questions correctly to avoid losing another 2 HP.</p>'):ahab()?'<p>Shot '+(first?'1':'2')+' of 2 · '+(ok?(retry?'Correct on retry':'Correct · +25 XP'):'Incorrect')+(first?' · One shot remaining.':'')+'</p>':brotherhood()?(ok?(brotherhood()&&talking()?'<p>The guard lets you pass.</p>':armor?'<p>Armor plating recovered. Your next damaging hit costs no HP or RAD, including special penalties. Unused armor carries into the next patrol.</p>':'<p>Checkpoint cleared. Armor unlocks on patrol 2.</p>'):'<p>The guard opens fire.</p>'):overseer()?(ok?'<p>The Overseer waves you through and hands you <strong>1 Nuka-Cola</strong>.</p>':'<p>The Overseer sounds the alarm. Vault 81 residents and security will attack until the boss arrives.</p>'):refugee()?(ok?(marshAttack?'<p>You recovered the <strong>Wacky Pipegun</strong>. Your next wrong answer gets one retry.</p>':'<p>She hands you <strong>1 RadAway</strong> and a dose of <strong>Rad-X</strong>. Radiation protection is active until this patrol ends.</p>'):'<p>You leave the marsh without supplies.</p>'):''}
+${retry?'<p class="tag">Pipegun spent · Original miss saved · '+(ok?'+25 XP':'No XP')+'</p>':''}
+${blocked?'<p>Armor spent · 0 HP and 0 RAD taken.</p>':''}
 ${techUsed?'<p class="tag">New Tech · Critical hit</p>':''}
- ${naturalCrit?'<p class="tag">+1 Stimpak · '+(run<2?'Available on patrol 2':'Open Pip-Boy to heal')+'</p>':''}<div class="feedback"><b>${q.q}</b>${ok?'':key}<p>${q.x||''}</p></div>
+ ${critical?'<div class="prize" id="prize" role="group" aria-label="Critical reward">★ Choose one supply · Stored in your Pip-Boy<div class="row"><button id="takeStim">Stimpak · +2 HP</button><button id="takeRad">RadAway · −3 RAD</button></div></div>':''}<div class="feedback"><b>${q.q}</b>${ok?'':key}<p>${q.x||''}</p></div>
 ${logEntry.saved?"":"<p role=alert>Browser storage unavailable. This answer has not been saved.</p>"}<button class="go wide" id="next">${n===9?'See results':'Next encounter'} →</button>`
+if(critical){
+ const next=$('next'),prize=$('prize')
+ next.disabled=true
+ function claim(clean){
+  if(!next.disabled||!prize.isConnected)return
+  if(clean)radaway++;else packs++
+  cue(clean?'radpick':'pack')
+  prize.textContent=(clean?'RadAway':'Stimpak')+' stored · Press P to use'
+  $('stat').textContent=inventory()
+  next.disabled=false
+  next.focus({preventScroll:true})
+ }
+ $('takeStim').onclick=()=>claim(false)
+ $('takeRad').onclick=()=>claim(true)
+}
 if(completedBank)$('next').textContent='Bank complete · See ending →'
 $('next').onclick=()=>showEnding(()=>{if(++n===10)finish();else loadQuestion()})
 window.scrollTo(0,0)
@@ -1231,7 +1507,8 @@ function solution(q){return q.parts?q.parts.map(p=>p.l+' — '+p.o[p.a]).join('<
 function finish(timedOut=false){
 stopFuse()
 locked=true
-const won=hp>0
+const won=alive()
+radX=false
 const beforeLunch=hp
 if(won)hp=Math.min(10,hp+1)
 if(won)scene.innerHTML=`<div class="frame"><img class="return-art" src="patrol-media/reel/vault-supplies.png" alt="The Vault Dweller walks alone into the desert.">${hud(beforeLunch)}</div>`
@@ -1239,12 +1516,12 @@ else {
 scene.innerHTML='<div class="frame"><div class="screen memorial"><img src="patrol-media/reel/game-over.png" alt="A skeleton lies in the desert beneath the sun."></div></div>'
 film(scene.querySelector('.memorial'),patrolMode==='marsh'?'wreck':misses.length>=5?'fall2':'fall')
 }
-panel.innerHTML=`<div class="tag">Patrol ${run} · ${banks[bank][0]}</div><h2>${won?'You survived':'Game over'}</h2><p><b>${Math.round(100*hits/attempted())}%</b> · ${scoreLabel()}${evaded?' · 1 skipped':''} · ${hp}/10 HP</p>
+panel.innerHTML=`<div class="tag">Patrol ${run} · ${banks[bank][0]}</div><h2>${won?'You survived':'Game over'}</h2><p><b>${Math.round(100*hits/Math.max(1,attempted()))}%</b> · ${scoreLabel()}${evaded?' · 1 skipped':''} · ${hp}/10 HP · ${rads}/10 RAD</p>
 <div class="tag">Run · ${totalXP()} XP &nbsp; Best · ${bestXP} XP</div>
 ${won?`<div class="dispatch"><div class="tag">Incoming transmission · Vault 104</div><p>“${run===1?'We got your signal.':'The '+supply(run)+' made it through.'} We need you to stay out a little longer. We’re running low on ${supply(run+1)}. Can you bring some back?”</p></div>
-<div class="lunch"><span><img src="patrol-media/reel/caravan.png" alt=""></span><div><strong>Caravan lunch · ${hp>beforeLunch?'+1 HP':'Full health'}</strong><br>Patrol ${run+1} starts with ${hp}/10 HP and ${packs} Stimpak${packs===1?'':'s'}. Carrying ${colas} Nuka-Cola.</div></div>
+<div class="lunch"><span><img src="patrol-media/reel/caravan.png" alt=""></span><div><strong>Caravan lunch · ${hp>beforeLunch?'+1 HP':'Full health'}</strong><br>Patrol ${run+1} starts with ${hp}/10 HP and ${packs} Stimpak${packs===1?'':'s'}. Carrying ${radaway} RadAway and ${colas} Nuka-Cola.${armor?' Armor ready.':''}${pipegun?' Pipegun ready.':''}</div></div>
 
-<button class="go wide" id="continue">Continue patrol →</button>`:'<p>'+(timedOut?'The Suicider detonated. −5 HP.':'The dust settles over your last transmission.')+' You ran out of HP on encounter '+(n+1)+'.</p>'}
+<button class="go wide" id="continue">Continue patrol →</button>`:'<p>'+(timedOut?'The Suicider detonated. −5 HP.':'Final hit · '+lastDamage+'.')+(rads>=10?' You reached 10 RAD on encounter ':' You ran out of HP on encounter ')+(n+1)+'.</p>'}
 <div class="row"><button class="${won?'':'go'}" id="again">${won?'Start over':'Play again'}</button><button id="change">Change bank</button></div>
 <p>${logEntry.saved?'<a href="'+progressURL+'">Review answers in Progress →</a>':'Browser storage unavailable. Review your answers here.'}</p>
 ${won&&misses.length?'<h3>Missed questions</h3>':''}${(won?misses:[]).map(m=>`<details><summary>${m.id} · ${m.q}</summary><p>${solution(m)}</p>${m.x||''}</details>`).join('')}`
