@@ -1213,8 +1213,8 @@ function mixedPatrol(previous=[]){
   // Leave a fight after the checkpoint so recovered armor can be used.
   const contacts=[[23],[69],[32,47],[134]].filter(group=>group.every(i=>!previous.includes(i)))
   const contact=pickFrom(shuffle(contacts)[0])
-  // Reserve three fights before the boss if the Overseer sounds the alarm.
-  const slot=1+Math.floor(Math.random()*(contact===69?5:contact===134?6:7))
+  // Questions 5 and 6 both leave room for the Vault response or Ahab before the boss.
+  const slot=4+Math.floor(Math.random()*2)
   lineup.splice(slot,0,contact)
  }
  lineup.push(pickFrom(shuffle(bosses.filter(group=>fresh(group).length===group.length))[0]))
