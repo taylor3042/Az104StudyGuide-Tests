@@ -506,7 +506,7 @@ function silence(){
 }
 function cue(id,volume=.58){
  if(!id||muted)return
- const ext=id.startsWith('cola-')?'.flac':'.mp3'
+ const ext=id==='afterlife'?'.ogg':id.startsWith('cola-')?'.flac':'.mp3'
  const a=sounds.get(id)||new Audio('patrol-media/sfx/'+id+ext)
  sounds.set(id,a)
  a.volume=volume
@@ -1515,6 +1515,8 @@ if(won)scene.innerHTML=`<div class="frame"><img class="return-art" src="patrol-m
 else {
 scene.innerHTML='<div class="frame"><div class="screen memorial"><img src="patrol-media/reel/game-over.png" alt="A skeleton lies in the desert beneath the sun."></div></div>'
 film(scene.querySelector('.memorial'),patrolMode==='marsh'?'wreck':misses.length>=5?'fall2':'fall')
+silence()
+cue('afterlife',.9)
 }
 panel.innerHTML=`<div class="tag">Patrol ${run} · ${banks[bank][0]}</div><h2>${won?'You survived':'Game over'}</h2><p><b>${Math.round(100*hits/Math.max(1,attempted()))}%</b> · ${scoreLabel()}${evaded?' · 1 skipped':''} · ${hp}/10 HP · ${rads}/10 RAD</p>
 <div class="tag">Run · ${totalXP()} XP &nbsp; Best · ${bestXP} XP</div>
