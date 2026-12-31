@@ -786,7 +786,7 @@ function open(special){
  const transition=opening?tab+'-up':specialTab!==special?'to-'+tab:''
  specialTab=special
  if(opening)device.showModal()
- if(!special&&transition)cue('tech')
+ if(special&&transition)cue('tech')
  refreshStim()
  $('health').setAttribute('aria-pressed',!special)
  $('special').setAttribute('aria-pressed',special)
