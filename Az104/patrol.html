@@ -1297,7 +1297,6 @@ function loadQuestion(){
  sounds.get('brotherhood')?.pause()
  sounds.get('boss')?.pause()
  if(brotherhood()&&talking())cue('brotherhood')
- else if(n===9&&!talking())cue('boss',.43)
  if(roster[kind][0]===97){
   deadline=Date.now()+60000
   fuseInterval=setInterval(tickFuse,150)
@@ -1463,9 +1462,12 @@ function resolveShot(ok,timedOut){
   hp=Math.max(0,hp-physical)
   rads=Math.min(10,rads+exposure)
   lastDamage=[physical?'−'+physical+' HP':'',exposure?'+'+exposure+' RAD':''].filter(Boolean).join(' · ')||'No damage'
-  if(!protectedByRadX)cue(attackSound(),.55)
-  if(exposure)cue('rad',.52)
-  if(overseer()||timedOut)cue('alarm')
+  if(hp<old||rads>oldRad){
+   if(alive())cue('boss',.43)
+   cue(attackSound(),.55)
+   if(rads>oldRad)cue('rad',.52)
+   if(overseer()||timedOut)cue('alarm')
+  }
  }
  if(ok){
   if(techCheck())cue('tech')
