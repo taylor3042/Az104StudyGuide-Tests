@@ -1291,6 +1291,8 @@ function tickFuse(){
  }
 }
 function loadQuestion(){
+ const previousCrit=sounds.get('crit')
+ if(previousCrit)previousCrit.onended=null
  retry=marshAttack=false
  stopFuse()
  q=deck[n];kind=order[n];part=0;answers=[];queued=[];layouts=[]
@@ -1469,8 +1471,10 @@ function resolveShot(ok,timedOut){
  }
  if(ok){
   if(techCheck())cue('tech')
-  if(critical)cue('crit',.55)
-  else if(!speech)cue('shot',.38)
+  if(critical){
+   const critSound=cue('crit',.55)
+   if(critSound)critSound.onended=!speech&&!first&&!hit?()=>cue('shot',.38):null
+  }
  }
  if(!alive()){sounds.get('level')?.pause();if(ok)xpAward(25,totalXP());showEnding(()=>finish(timedOut));return}
  display(false,blocked?'blocked':protectedByRadX?'protected':hit?'hurt':first?'engaged':speech?'safe':'dead',old)
