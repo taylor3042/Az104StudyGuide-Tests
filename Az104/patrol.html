@@ -1299,6 +1299,7 @@ function loadQuestion(){
  q=deck[n];kind=order[n];part=0;answers=[];queued=[];layouts=[]
  sounds.get('brotherhood')?.pause()
  if(brotherhood()&&talking())cue('brotherhood')
+ else if(!talking())cue('vats')
  if(roster[kind][0]===97){
   deadline=Date.now()+60000
   fuseInterval=setInterval(tickFuse,150)
@@ -1382,8 +1383,11 @@ function pick(i){
 if(locked||!options[i])return
 if(!talking())aim(i)
 if(chosen.includes(i))chosen=chosen.filter(x=>x!==i)
-else if(count()===1)chosen=[i]
-else if(chosen.length<count())chosen.push(i)
+else if(count()===1||chosen.length<count()){
+ if(count()===1)chosen=[i]
+ else chosen.push(i)
+ if(!talking())cue('lock')
+}
 sync()
 }
 function correct(q,a){
