@@ -363,6 +363,11 @@ const mothmanBoss=roster.length
 roster.push([175,'Mothman','Head|R. wing|L. wing|Antennae|R. leg|L. leg',50.5,34,38,47,64,46,50,14,44,67,56,64])
 const masterBoss=roster.length
 roster.push([174,'The Master','Head|Eye stalk|Tendril|Monitor|Base|Right support',49,19,21,33,74,24,49,57,49,78,58,78])
+const frankBoss=roster.length
+roster.push([176,'Frank Horrigan',limbsNV,49,18,40,32,56,32,48,41,44,57,53,57])
+// Track actual introductions, never a lineup that was only rolled.
+const metThisRun=new Set()
+const uniqueEncounters=new Set([frankBoss,masterBoss,mothmanBoss,graham,caesar,132,134,69])
 let praetorians=0,saviorPasses=0
 const atFort=()=>kind===caesar||kind===caesarBoss
 let lightReady=false
@@ -464,6 +469,14 @@ function anatomy(index){
 }
 // Body outlines traced on the three 480 × 270 V.A.T.S. frames.
 const zionZones={
+ 176:[
+ '222,43 229,33 241,29 249,36 250,53 242,65 232,64 222,54',
+ '171,63 191,43 212,43 220,61 210,83 211,111 216,132 205,157 191,154 182,127 190,110 185,94 190,76',
+ '256,43 273,43 284,55 288,70 273,80 279,107 280,129 272,134 265,124 267,115 257,95 256,80 244,71',
+ '212,45 225,62 239,68 255,51 245,72 258,81 251,106 239,136 229,134 216,109 212,86 220,63',
+ '217,112 231,118 226,156 211,209 209,236 181,241 189,211 194,159 210,155 216,134 212,120',
+ '239,134 254,112 268,150 264,177 264,202 275,219 267,225 246,220 242,201 240,160'
+ ],
  171:['214,131 234,111 263,117 284,150 275,205 260,215 241,208 225,177','169,141 183,136 185,180 194,217 189,213 188,227 178,216 171,223 171,213 163,215 166,180','280,143 298,146 319,164 330,188 332,217 328,216 325,190 315,168 296,150 281,149','170,139 182,116 211,111 217,156 238,201 213,193 195,174 178,171','257,213 276,203 286,242 289,260 282,256 279,268 268,253 258,246','189,111 211,85 229,80 246,84 273,108 281,139 259,116 232,112 211,131'],
  172:['182,109 212,106 237,103 281,110 269,119 282,133 266,133 250,157 227,162 211,151 199,133 182,132 198,124','198,137 210,153 195,174 205,190 206,202 201,199 201,213 193,209 187,217 177,213 176,185','260,139 278,167 276,198 271,213 265,206 255,214 247,202 263,181 252,158','206,152 228,163 252,156 256,178 247,201 232,210 214,205 207,177','174,182 188,209 174,235 172,228 164,239 165,227 146,233 154,222 145,224 165,210','250,202 266,209 259,242 270,261 261,256 261,268 250,260 234,267 247,242'],
  173:['232,142 243,133 260,134 268,150 262,172 244,176 232,167','208,120 185,118 164,142 130,170 146,166 181,136 194,129 185,156 139,179 156,182 193,161 204,139','265,147 292,134 303,142 299,177 327,212 315,209 306,222 302,198 284,171 291,148 263,165','202,111 230,94 251,109 262,130 245,134 231,150 213,143','234,159 212,171 222,198 226,180 241,173 256,173 276,203 274,179 263,163 272,181 274,195 258,170 237,170 222,184 217,175','206,118 218,142 238,133 232,159 211,153 198,144'],
@@ -580,7 +593,7 @@ function silence(){
 }
 function cue(id,volume=.58){
  if(!id||muted)return
- const ext=id==='master'?'.m4a':id==='afterlife'?'.ogg':id.startsWith('cola-')?'.flac':'.mp3'
+ const ext=(id==='master'||id==='frank')?'.m4a':id==='afterlife'?'.ogg':id.startsWith('cola-')?'.flac':'.mp3'
  const a=sounds.get(id)||new Audio('patrol-media/sfx/'+id+ext)
  sounds.set(id,a)
  a.volume=volume
@@ -607,6 +620,7 @@ function attackSound(){return attacks.find(([re])=>re.test(roster[kind][1]))?.[1
 const enemyName=row=>row[1].split(' · ')[0]
 // Per missed encounter: minimum HP, maximum HP, minimum RAD, maximum RAD.
 const enemyDamage={
+ 'Frank Horrigan':[7,10,0,0],
  'Mothman':[0,2,4,6],
  'The Master':[5,5,7,10],
  'Young Green Gecko':[0,1,0,3],
@@ -1279,7 +1293,7 @@ locked=true;packs=lunches=0;streak=0;hits=0;hp=10;studyBonus=0;updateBest();kind
 scene.insertAdjacentHTML('beforeend',scrounge())
 
 panel.innerHTML=`<div class="tag">V.A.T.S. &nbsp; / &nbsp; Vault 104</div><h1>Fallout</h1>
-<p>Survive ten encounters. In combat, aim at a body part to choose your answer. Mixed patrols end with a random boss. Half the time, you’ll also meet a refugee, Jezebel, the Vault 81 Overseer or the Brotherhood along the way. Choose Vault 81 for a guaranteed Overseer check.</p>
+<p>Survive ten encounters. In combat, aim at a body part to choose your answer. Mixed patrols end with a random boss. There’s a 50% chance of a midway encounter. Named characters like Frank Horrigan, Caesar and Joshua Graham appear only once per run. Brotherhood patrols and refugees can return.</p>
 <p class="tag">Personal best · ${bestXP} XP</p>
 <p>Start with <b>10 HP</b> and <b>0 RAD</b>. You die at 0 HP or 10 RAD. Both carry between patrols. Survive 10 encounters to earn a Caravan Lunch. Eat it from your Pip-Boy for 1 HP or save it for a later patrol. Nuka-Cola restores 1 HP and adds 1 RAD unless Rad-X is active.</p>
 <p>Enemy damage rolls independently for HP and RAD. A missed combat question triggers one roll per damage type, even on multipart questions. Suicider timeouts cost 5 HP.</p>
@@ -1298,6 +1312,7 @@ $('bank').onchange()
 $('start').onclick=()=>{bank=+$('bank').value;patrolMode=$('enemies').value;start()}
 }
 function start(){
+ metThisRun.clear()
  stopMasterDefeat()
  bonusCombatXP=0;armor=pipegun=false
  silence();rads=radaway=0;lastDamage=""
@@ -1340,13 +1355,13 @@ function mixedPatrol(previous=[]){
   [28,56,77,114],[34,35,36,38,129,130,131],[127,128],[40,41,42,49,50],[58,59,73,74]
  ]
  const queen=roster.findIndex(([id])=>id===43)
- const bosses=[[mothmanBoss],[masterBoss],[136],[132],[124],[9,61,62],[19,100],[104],[107],[108],[queen],[31],[37],[60],[82]]
- const fresh=group=>group.filter(i=>!previous.includes(i))
+ const bosses=[[frankBoss],[mothmanBoss],[masterBoss],[136],[132],[124],[9,61,62],[19,100],[104],[107],[108],[queen],[31],[37],[60],[82]]
+ const fresh=group=>group.filter(i=>!previous.includes(i)&&!metThisRun.has(i))
  const pickFrom=group=>shuffle(fresh(group).length?fresh(group):group)[0]
  const checkpoint=Math.random()<0.5
  const lineup=shuffle(families.filter(group=>fresh(group).length)).slice(0,checkpoint?8:9).map(pickFrom)
  if(checkpoint){
-  const contacts=[[23],[69],[32,47],[134],[graham],[caesar]].filter(group=>group.every(i=>!previous.includes(i)))
+  const contacts=[[23],[69],[32,47],[134],[graham],[caesar]].filter(group=>fresh(group).length===group.length)
   const contact=pickFrom(shuffle(contacts)[0])
   const slot=roll(4,5)
   if(contact===graham){
@@ -1393,6 +1408,10 @@ order=patrolMode==='fort' ? [127,129,134,34,35,130,128,131,38,132] : patrolMode=
  : patrolMode==='reel'
  ? shuffle([...robots,...ghouls,shuffle(families.flat().filter(i=>!ghouls.includes(i)))[0]])
  : mixedPatrol(run===1?[]:order)
+// On repeat visits to fixed routes, replace spent story encounters.
+if(patrolMode==='fort'||patrolMode==='vault'){
+ order=order.map(i=>!metThisRun.has(i)?i:i===132?37:i===134?36:shuffle(robots.filter(r=>!order.includes(r)))[0])
+}
 if(patrolMode==='reel'&&run%2===0){
  const extras=streetGhouls.filter(i=>!order.includes(i))
  order=order.map(i=>i===1||i===18?extras.pop():i)
@@ -1406,7 +1425,7 @@ function vaultAlarm(){
  let wave=[]
  for(let slot=n+1;slot<order.length-1;slot++){
   if(!wave.length){
-   wave=shuffle([66,67,68])
+   wave=shuffle(slot===n+1?[66,67,68]:[66,67]) // Officer Edwards joins only the first wave.
    if(wave[0]===order[slot-1])wave.push(wave.shift())
   }
   order[slot]=wave.shift()
@@ -1427,6 +1446,25 @@ function tickFuse(){
   if(clock.textContent!==time)clock.textContent=time
   clock.parentElement.classList.toggle('urgent',remaining<=10)
  }
+}
+function frankIntro(){
+ locked=true
+ display(false,'meeting')
+ panel.innerHTML=`<div class="tag">Encounter 10 / 10 · Final boss</div><h2>Frank Horrigan</h2>
+ <div class="feedback"><strong>“Your ride’s over, mutie. Time to die.”</strong>
+ <p>A miss costs 7–10 HP and adds no radiation. A full hit can end your run.</p>
+ <button id="replayFrank">↻ Replay message</button></div>
+ ${lightTarget()?risk():''}
+ <button id="fightFrank" class="go wide">Enter V.A.T.S. →</button>`
+ const speak=()=>cue('frank',.82)
+ $('replayFrank').onclick=speak
+ $('fightFrank').onclick=()=>{
+  sounds.get('frank')?.pause()
+  cue('vats')
+  round()
+ }
+ speak()
+ window.scrollTo(0,0)
 }
 function masterChoice(){
  locked=true
@@ -1455,6 +1493,8 @@ function loadQuestion(){
  stopFuse()
  q=deck[n];kind=order[n];part=0;answers=[];queued=[];layouts=[]
  sounds.get('brotherhood')?.pause()
+ if(uniqueEncounters.has(kind))metThisRun.add(kind)
+ if(kind===frankBoss){frankIntro();return}
  if(kind===masterBoss){masterChoice();return}
  if(brotherhood()&&talking())cue('brotherhood')
  else if(!talking())cue('vats')
