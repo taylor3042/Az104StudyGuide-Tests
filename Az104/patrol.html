@@ -555,7 +555,7 @@ const colaEffect=()=>radX?'+1 HP · 0 RAD':'+1 HP · +1 RAD'
 const talking=()=>!marshAttack&&[36,46,61,83,151,167,169].includes(roster[kind]?.[0])
 const brotherhood=()=>[46,47,61,62].includes(roster[kind]?.[0])
 let armor=false,evaded=0
-const asset=id=>hasScan(id)&&id<86?'patrol-media/reel/aim-'+id+'.png':id>=16&&id<=35?'patrol-media/clear/'+id+'.png':id>=16?'patrol-media/reel/'+id+'.png':'patrol-media/'+id+'.png'
+const asset=id=>id===167?"patrol-media/reel/zion-face.jpg":hasScan(id)&&id<86?'patrol-media/reel/aim-'+id+'.png':id>=16&&id<=35?'patrol-media/clear/'+id+'.png':id>=16?'patrol-media/reel/'+id+'.png':'patrol-media/'+id+'.png'
 const photo=(id,cls='')=>`<img alt="" class="still ${cls}" src="${asset(id)}">`
 let run=1,priorHits=0
 const attempted=()=>hits+misses.length
@@ -588,6 +588,7 @@ function playNextCola(){
  nextBottle=3-nextBottle
 }
 function silence(){
+ stopZionWelcome()
  pendingColas=0
  for(const a of sounds.values())a.pause()
 }
@@ -610,6 +611,8 @@ $('sound').onclick=()=>{
  if(muted)silence()
  const movie=document.querySelector('video.master-defeat')
  if(movie)movie.muted=muted
+ const greeting=document.getElementById('zionWelcome')
+ if(greeting)greeting.muted=muted
 
  soundLabel()
  try{localStorage.setItem('vault104.muted',muted?'1':'0')}catch{}
@@ -852,7 +855,37 @@ function showWrist(box,special,transition='',interactive=true){
 function hud(old){
 return `<div class="dial"><div class="meter ${hp<=4?'warn':''}"><div class="row"><span>HP ${hp}/10</span><span>LV ${level()} · ${totalXP()} XP</span><span>CRIT ${streak%critThreshold}/${critThreshold}</span></div>${armor?'<div>◆ ARMOR · Next hit blocks HP + RAD</div>':''}${radX?'<div>☢ RAD-X · Active this patrol</div>':''}${saviorPasses?'<div>◆ Savior of the Wasteland · '+saviorPasses+' ready</div>':''}${praetorians?'<div>◆ Praetorian to me · '+praetorians+' ready</div>':''}${lightReady?'<div>◆ '+lightName+' · Next boss</div>':''}${pipegun?'<div>◆ WACKY PIPEGUN · Retry ready</div>':''}${techCharges?'<div>◆ NEW TECH · Critical ready × '+techCharges+'</div>':''}<div class="track"><div class="hp" style="--old:${old*10}%;width:${hp*10}%"></div></div><div class="radline ${rads>=8?'high':''}"><span>☢ RAD ${rads}/10</span><div class="track" role="meter" aria-label="Radiation" aria-valuenow="${rads}" aria-valuemin="0" aria-valuemax="10"><div class="radfill" style="width:${rads*10}%"></div></div></div></div></div>`
 }
+function playZionWelcome(){
+ const frame=scene.querySelector('.screen')
+ const video=document.createElement('video')
+ video.id='zionWelcome'
+ video.className='still'
+ video.hidden=!motion()
+ video.playsInline=true
+ video.muted=muted
+ video.volume=.85
+ video.src='patrol-media/reel/zion-welcome.mp4'
+ video.setAttribute('aria-label','Joshua Graham welcomes you to Zion')
+ frame.append(video)
+ const replay=$('replayZion')
+ const done=()=>{video.hidden=true;replay.textContent='↻ Replay greeting'}
+ const play=()=>{
+  video.hidden=!motion()
+  video.currentTime=0
+  replay.textContent='Skip greeting'
+  video.play().catch(done)
+ }
+ video.onended=done
+ video.onerror=done
+ replay.onclick=()=>{if(video.paused||video.ended)play();else{video.pause();done()}}
+ play()
+}
+function stopZionWelcome(){
+ const video=$('zionWelcome')
+ if(video){video.pause();video.remove()}
+}
 function display(pins=false,result='',old=hp){
+ stopZionWelcome()
 const [id,name,parts,...coords]=roster[kind]
 const speech=talking()
 const clip=id===174?(result==='dead'?'master-defeat':null):(id===167||id===169||(result==='evaded'&&!brotherhood()))?null:marshAttack?'marsh-refugee':id>=117?'new-'+id:id>=107?'coast-'+id:id>=103?'shore-'+id:id>=95?'island-'+id:id>=86?'machine-'+id:({84:'bloodbug-lakeside',85:'bloodbug-road',77:'stalker-plaza',78:'ghoul-station',79:'reaver-legend',80:'resident-rail',81:'security-baskets',82:'officer-stairs',83:'resident-talk',70:'demon',71:'dominator',72:'devil-house',73:'devil-woods',74:'devil-legend',75:'behemoth-day',76:'behemoth-night',63:'glowing-roach',64:'roach-road',65:'raider-woods',66:'ghoul-avenue',67:'ghoul-brush',68:'ghoul-charge',69:'ghoul-crawl',53:'fly-woods',54:'roach-pipe',55:'roach-door',56:'roach-crate',57:'raider-hall',58:'scum',59:'raider-rail',60:'raider-door',61:'aspirant-talk',62:'aspirant-attack',48:'strider',49:'patroller',50:'synth',51:'legendary-strider',46:'bos-talk',47:'bos-attack',43:'queen',44:'razor-marsh',45:'legendary-glowing',42:'assaultron',41:'yao-guai',38:'bloatfly',39:'radstag',40:'gunner',32:'matriarch',33:'king',34:'glowing',35:'razor',36:'truce',22:'ghoul',23:'gutsy',24:'protectron',25:'roamer',26:'roamer-yard',27:'stalker',28:'stalker-street',29:'stalker-alley',30:'reaver',31:'ghoul-close',19:'claw',18:critical?'crit':'sting',16:'mole',17:'boss',20:critical?'mongrel-crit':'mongrel',21:critical?'skirmisher-vats':'skirmisher'})[id]
@@ -1298,7 +1331,7 @@ panel.innerHTML=`<div class="tag">V.A.T.S. &nbsp; / &nbsp; Vault 104</div><h1>Fa
 <p>Start with <b>10 HP</b> and <b>0 RAD</b>. You die at 0 HP or 10 RAD. Both carry between patrols. Survive 10 encounters to earn a Caravan Lunch. Eat it from your Pip-Boy for 1 HP or save it for a later patrol. Nuka-Cola restores 1 HP and adds 1 RAD unless Rad-X is active.</p>
 <p>Enemy damage rolls independently for HP and RAD. A missed combat question triggers one roll per damage type, even on multipart questions. Suicider timeouts cost 5 HP.</p>
 <p>Earn 25 XP per correct answer. Every fourth consecutive correct answer earns a critical. Each critical lets you choose a Stimpak (+2 HP) or RadAway (−3 RAD). Press P to use supplies from patrol 1.</p>
-<label class="tag" for="bank">Question bank</label><select id="bank">${[0,challengeStart,challengeStart+1,...banks.slice(1,challengeStart).map((_,i)=>i+1)].map(i=>{const [label,pool]=banks[i];return `<option value="${i}" ${i==bank?'selected':''}>${label} (${pool.length})</option>`}).join('')}</select><small class="bank-note" id="bankNote" aria-live="polite"></small>
+<label class="tag" for="bank">Question bank</label><select id="bank">${[0,...patrolChallenges.map((_,i)=>challengeStart+i),...banks.slice(1,challengeStart).map((_,i)=>i+1)].map(i=>{const [label,pool]=banks[i];return `<option value="${i}" ${i==bank?'selected':''}>${label} (${pool.length})</option>`}).join('')}</select><small class="bank-note" id="bankNote" aria-live="polite"></small><p><a href="challenge-3-guide.html" target="_blank" rel="noopener">Challenge Run 3 · Study guide ↗</a></p>
 <label class="tag" for="enemies">Encounters</label><select id="enemies"><option value="mixed">Mixed patrol · Random enemies &amp; bosses</option><option value="fort" ${patrolMode==="fort"?"selected":""}>Fort Hagen · Jezebel, Synths &amp; Kellogg</option><option value="robobrains" ${patrolMode==="robobrains"?"selected":""}>Robobrain Patrol · Both Robobrains &amp; Tankbot</option><option value="gunners" ${patrolMode==="gunners"?"selected":""}>Gunners &amp; Rogue Robots · 10 encounters</option><option value="vault" ${patrolMode==="vault"?"selected":""}>Vault 81 · Overseer checkpoint &amp; Ghouls</option><option value="rust" ${patrolMode==="rust"?"selected":""}>Rust Devil Patrol · Robots &amp; Behemoths</option><option value="ruins" ${patrolMode==="ruins"?"selected":""}>Ruins Patrol · Glowing Radroach, Raiders &amp; Ghouls</option><option value="bunker" ${patrolMode==="bunker"?"selected":""}>Bunker Patrol · Radroaches, Raiders &amp; Brotherhood</option><option value="synth" ${patrolMode==="synth"?"selected":""}>Synth Patrol · All five Synth types</option><option value="marsh" ${patrolMode==="marsh"?"selected":""}>Marsh Patrol · Mirelurks, checkpoint &amp; Queen</option><option value="reel" ${patrolMode==="reel"?"selected":""}>Robots &amp; Ghouls · 10 encounters</option></select>
 <button class="go wide" id="start">Start patrol →</button><small>Answers save to <a href="${progressURL}" target="_blank" rel="noopener">Progress ↗</a> in this browser</small>`
 $('bank').onchange=()=>{
@@ -1516,10 +1549,11 @@ function loadQuestion(){
   locked=true
   display(false,'meeting')
   panel.innerHTML=`<div class="tag">Zion · Encounter ${n+1} / 10</div><h2>Joshua Graham</h2>
-  <div class="feedback"><strong>The White Legs are behind you.</strong><p>Joshua needs help getting the Dead Horses through the canyon. Choose a side before answering.</p></div>
+  <div class="feedback"><strong>The White Legs are behind you.</strong><p>Joshua needs help getting the Dead Horses through the canyon. Choose a side before answering.</p><button id="replayZion">Replay greeting</button></div>
   <button class="go wide" id="helpJoshua">Help Joshua</button><p>Answer correctly for 10 HP and 0 RAD. A miss costs no health or radiation.</p>
   <button class="wide" id="fightJoshua">Fight Joshua · Boss</button><p>Win his unique .45 Auto Pistol, <strong>A Light Shining in Darkness</strong>. It takes down the next boss after you answer. A miss here costs 4–8 HP and 0 RAD.</p>`
   offerSaviorPass()
+  playZionWelcome()
   $('helpJoshua').onclick=()=>round()
   $('fightJoshua').onclick=()=>{kind=grahamBoss;cue('vats');round()}
   window.scrollTo(0,0)
@@ -1753,7 +1787,7 @@ ${kind===caesarBoss&&ok?'<p><strong>Savior of the Wasteland</strong> earned. Tel
 ${kind===caesar&&ok?'<p>Caesar sends a Praetorian with you. He will block the next fatal hit, including radiation, then leave your service.</p>':''}
 ${blocked?'<p>Armor spent · 0 HP and 0 RAD taken.</p>':''}
 ${techUsed?'<p class="tag">New Tech · Critical hit</p>':''}
- ${critical?'<div class="prize" id="prize" role="group" aria-label="Critical reward">★ Choose one supply · Stored in your Pip-Boy<div class="row"><button id="takeStim">Stimpak · +2 HP</button><button id="takeRad">RadAway · −3 RAD</button></div></div>':''}<div class="feedback"><b>${q.q}</b>${ok?'':key}<p>${q.x||''}</p></div>
+ ${critical?'<div class="prize" id="prize" role="group" aria-label="Critical reward">★ Choose one supply · Stored in your Pip-Boy<div class="row"><button id="takeStim">Stimpak · +2 HP</button><button id="takeRad">RadAway · −3 RAD</button></div></div>':''}<div class="feedback"><b>${q.q}</b>${ok?'':key}<p>${q.x||''}</p>${String(q.id).startsWith('AZ104-C3-')?'<a target="_blank" rel="noopener" href="'+q.learn+'">Review on Microsoft Learn ↗</a>':''}</div>
 ${logEntry.saved?"":"<p role=alert>Browser storage unavailable. This answer has not been saved.</p>"}<button class="go wide" id="next">${n===9?'See results':'Next encounter'} →</button>`
 if(critical){
  const next=$('next'),prize=$('prize')
@@ -1823,6 +1857,7 @@ if(['ArrowLeft','ArrowRight'].includes(e.key)&&!talking()&&options?.length&&!e.t
 if(/^[1-6]$/.test(e.key))pick(+e.key-1)
 if(e.key==='Enter'&&!e.target.closest('button,summary,a')){e.preventDefault();fire()}
 })
+if(location.hash==='#challenge3')bank=challengeStart+2
 $('reset').onclick=lobby
 if(workspace){$('back').href=reviewURL;$('back').textContent='← REVIEW'}
 lobby()
